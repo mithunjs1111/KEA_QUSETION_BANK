@@ -4351,7 +4351,7 @@ Exp: Dr. B. R. Ambedkar chaired the Drafting Committee of the Constituent Assemb
       }
     }
 
-    // Real-time listener: Question Bank
+// Real-time listener: Question Bank
     onSnapshot(collection(db, 'questionBank'), (snapshot) => {
       const remoteList = [];
       const nextMap = new Map();
@@ -4361,8 +4361,10 @@ Exp: Dr. B. R. Ambedkar chaired the Drafting Committee of the Constituent Assemb
         remoteList.push(data);
         nextMap.set(String(data.id), JSON.stringify(data));
       });
+      const isInitialEmpty = !cloudReady.bank && remoteList.length === 0;
       lastBankJson = nextMap;
       cloudReady.bank = true;
+      if (isInitialEmpty) return; // Don't wipe local data if cloud is still empty
 
       applyingRemote = true;
       appStore.questionBank = remoteList;
@@ -4385,6 +4387,22 @@ Exp: Dr. B. R. Ambedkar chaired the Drafting Committee of the Constituent Assemb
         remoteList.push(data);
         nextMap.set(String(data.id), JSON.stringify(data));
       });
+      const isInitialEmpty = !cloudReady.tests && remoteList.length === 0;
+      remoteList.sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+      lastTestJson = nextMap;
+      cloudReady.tests = true;
+      if (isInitialEmpty) return; // Don't wipe local data if cloud is still empty
+
+      applyingRemote = true;
+      appStore.tests = remoteList;
+      if (typeof originalSaveStoreToDisk === 'function') {
+        originalSaveStoreToDisk();
+      }
+      applyingRemote = false;
+      refreshVisibleUI();
+    }, (err) => {
+      console.error('Firestore tests sync error:', err);
+    });
       // Newest first
       remoteList.sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
       lastTestJson = nextMap;
