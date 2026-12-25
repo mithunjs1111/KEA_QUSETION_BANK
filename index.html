@@ -4553,5 +4553,269 @@ Exp: Dr. B. R. Ambedkar chaired the Drafting Committee of the Constituent Assemb
 
     injectAdminButton();
   </script>
+  <!-- ==================== FIREBASE CLOUD SYNC & ADMIN LOGIN ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDTiO2A9I-lZ5A_bhkBBjca9dXUicTHG0",
+      authDomain: "kea-qustion-bank.firebaseapp.com",
+      projectId: "kea-qustion-bank",
+      storageBucket: "kea-qustion-bank.firebasestorage.app",
+      messagingSenderId: "550421857673",
+      appId: "1:550421857673:web:e73efe6a16b4d362dd4d58"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentAdminUser = null;
+    let applyingRemote = false;
+    let cloudReady = { bank: false, tests: false };
+    let lastBankJson = new Map();
+    let lastTestJson = new Map();
+
+    function injectAdminButton() {
+      const nav = document.getElementById('mainNav');
+      const darkBtn = document.getElementById('darkModeBtn');
+      if (!nav || document.getElementById('adminAuthBtn')) return;
+
+      const btn = document.createElement('button');
+      btn.id = 'adminAuthBtn';
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.textContent = '🔐 Admin';
+      btn.onclick = () => openAdminModal();
+      nav.insertBefore(btn, darkBtn || null);
+    }
+
+    function updateAdminButton() {
+      const btn = document.getElementById('adminAuthBtn');
+      if (!btn) return;
+      if (currentAdminUser) {
+        btn.textContent = '🟢 Admin';
+        btn.className = 'btn btn-success btn-sm';
+        btn.title = `Signed in as ${currentAdminUser.email}`;
+      } else {
+        btn.textContent = '🔐 Admin';
+        btn.className = 'btn btn-secondary btn-sm';
+        btn.title = 'Sign in to publish changes to all users';
+      }
+    }
+
+    function refreshVisibleUI() {
+      if (typeof updateNavCounts === 'function') updateNavCounts();
+      if (typeof refreshSubjectFolderControls === 'function') refreshSubjectFolderControls();
+      const qb = document.getElementById('questionBankScreen');
+      const sm = document.getElementById('savedManagerScreen');
+      if (qb && !qb.classList.contains('hidden') && typeof renderQuestionBankView === 'function') {
+        renderQuestionBankView();
+      }
+      if (sm && !sm.classList.contains('hidden') && typeof renderSavedManagerView === 'function') {
+        renderSavedManagerView();
+      }
+    }
+
+    // Wrap saveStoreToDisk first so onSnapshot can safely call originalSaveStoreToDisk
+    const originalSaveStoreToDisk = window.saveStoreToDisk;
+
+    // Real-time listener: Question Bank
+    onSnapshot(collection(db, 'questionBank'), (snapshot) => {
+      const remoteList = [];
+      const nextMap = new Map();
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (!data.id) data.id = docSnap.id;
+        remoteList.push(data);
+        nextMap.set(String(data.id), JSON.stringify(data));
+      });
+      const isInitialEmpty = !cloudReady.bank && remoteList.length === 0;
+      lastBankJson = nextMap;
+      cloudReady.bank = true;
+      if (isInitialEmpty) return;
+
+      applyingRemote = true;
+      appStore.questionBank = remoteList;
+      if (typeof originalSaveStoreToDisk === 'function') {
+        originalSaveStoreToDisk();
+      }
+      applyingRemote = false;
+      refreshVisibleUI();
+    }, (err) => {
+      console.error('Firestore questionBank sync error:', err);
+    });
+
+    // Real-time listener: Saved Exam Templates
+    onSnapshot(collection(db, 'tests'), (snapshot) => {
+      const remoteList = [];
+      const nextMap = new Map();
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (!data.id) data.id = docSnap.id;
+        remoteList.push(data);
+        nextMap.set(String(data.id), JSON.stringify(data));
+      });
+      const isInitialEmpty = !cloudReady.tests && remoteList.length === 0;
+      remoteList.sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+      lastTestJson = nextMap;
+      cloudReady.tests = true;
+      if (isInitialEmpty) return;
+
+      applyingRemote = true;
+      appStore.tests = remoteList;
+      if (typeof originalSaveStoreToDisk === 'function') {
+        originalSaveStoreToDisk();
+      }
+      applyingRemote = false;
+      refreshVisibleUI();
+    }, (err) => {
+      console.error('Firestore tests sync error:', err);
+    });
+
+    async function syncCollectionToCloud(colName, items, cacheMap) {
+      if (!currentAdminUser) return;
+      const currentIds = new Set();
+
+      for (const item of items) {
+        if (!item || !item.id) continue;
+        const id = String(item.id);
+        currentIds.add(id);
+        const clean = JSON.parse(JSON.stringify(item));
+        const serialized = JSON.stringify(clean);
+        if (cacheMap.get(id) !== serialized) {
+          await setDoc(doc(db, colName, id), clean);
+          cacheMap.set(id, serialized);
+        }
+      }
+
+      for (const oldId of Array.from(cacheMap.keys())) {
+        if (!currentIds.has(oldId)) {
+          await deleteDoc(doc(db, colName, oldId));
+          cacheMap.delete(oldId);
+        }
+      }
+    }
+
+    async function pushAllLocalToCloud() {
+      if (!currentAdminUser) {
+        showToast('Please sign in as Admin first.', 'danger');
+        return;
+      }
+      try {
+        showToast('Uploading to cloud...', 'info');
+        for (const q of (appStore.questionBank || [])) {
+          if (!q || !q.id) continue;
+          const clean = JSON.parse(JSON.stringify(q));
+          await setDoc(doc(db, 'questionBank', String(q.id)), clean);
+          lastBankJson.set(String(q.id), JSON.stringify(clean));
+        }
+        for (const t of (appStore.tests || [])) {
+          if (!t || !t.id) continue;
+          const clean = JSON.parse(JSON.stringify(t));
+          await setDoc(doc(db, 'tests', String(t.id)), clean);
+          lastTestJson.set(String(t.id), JSON.stringify(clean));
+        }
+        showToast('All local questions & templates pushed to cloud!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Upload failed: ' + err.message, 'danger');
+      }
+    }
+
+    window.saveStoreToDisk = async function () {
+      if (typeof originalSaveStoreToDisk === 'function') {
+        await originalSaveStoreToDisk();
+      }
+      if (applyingRemote || !currentAdminUser || !cloudReady.bank || !cloudReady.tests) return;
+      try {
+        await Promise.all([
+          syncCollectionToCloud('questionBank', appStore.questionBank || [], lastBankJson),
+          syncCollectionToCloud('tests', appStore.tests || [], lastTestJson)
+        ]);
+      } catch (err) {
+        console.error('Cloud save error:', err);
+        showToast('Cloud sync failed: ' + err.message, 'danger');
+      }
+    };
+
+    function openAdminModal() {
+      if (currentAdminUser) {
+        openModal(`
+          <h3>🟢 Admin Signed In</h3>
+          <p class="help">Signed in as <strong>${escapeHtml(currentAdminUser.email)}</strong>. Any questions or exam templates you add, edit, or delete will sync live to all visitors.</p>
+          <div class="btn-row" style="justify-content:space-between; margin-top:16px;">
+            <button type="button" class="btn btn-purple btn-sm" id="fbPushAllBtn">☁️ Push All Local Data</button>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+              <button type="button" class="btn btn-danger btn-sm" id="fbLogoutBtn">Sign Out</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('fbPushAllBtn').onclick = async () => {
+          await pushAllLocalToCloud();
+          closeModal();
+        };
+        document.getElementById('fbLogoutBtn').onclick = async () => {
+          await signOut(auth);
+          closeModal();
+          showToast('Signed out of Admin mode.', 'info');
+        };
+      } else {
+        openModal(`
+          <h3>🔐 Admin Login</h3>
+          <p class="help">Sign in with your Firebase Admin account so changes you make appear on everyone's devices.</p>
+          <div class="field" style="margin-top:12px;">
+            <label>Email</label>
+            <input id="fbAdminEmail" type="email" placeholder="you@example.com" />
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label>Password</label>
+            <input id="fbAdminPass" type="password" placeholder="••••••••" />
+          </div>
+          <div id="fbAuthError" class="validation-box error hidden" style="margin-top:10px;"></div>
+          <div class="btn-row" style="justify-content:flex-end; margin-top:16px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="fbLoginBtn">Sign In</button>
+          </div>
+        `);
+        document.getElementById('fbLoginBtn').onclick = async () => {
+          const email = document.getElementById('fbAdminEmail').value.trim();
+          const pass = document.getElementById('fbAdminPass').value;
+          const errBox = document.getElementById('fbAuthError');
+          errBox.classList.add('hidden');
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            closeModal();
+            showToast('🟢 Admin mode enabled — edits now sync to all users!', 'success');
+          } catch (err) {
+            errBox.textContent = err.message;
+            errBox.classList.remove('hidden');
+          }
+        };
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentAdminUser = user;
+      updateAdminButton();
+    });
+
+    injectAdminButton();
+  </script>
 </body>
 </html>
