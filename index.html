@@ -1,0 +1,4276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProOMR v4.0 — Smart CBT Exam, Virtual OMR & Question Bank</title>
+  <!-- Google Fonts for Inter & Noto Sans Kannada -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --gold: #eab308;
+      --gold-bg: #fef9c3;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-subtle: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    body.dark-mode {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-light: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.15);
+      --gold: #facc15;
+      --gold-bg: rgba(250, 204, 21, 0.15);
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-subtle: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans Kannada', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      width: min(1280px, 95%);
+      margin: 0 auto;
+      padding: 18px 0 60px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Header & Global Navigation */
+    header.app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--card);
+      padding: 14px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+
+    .main-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.87rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: var(--card-subtle); color: var(--text); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .nav-count {
+      background: rgba(100, 116, 139, 0.2);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+    }
+    .nav-btn.active .nav-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    /* Resume Banner */
+    .resume-banner {
+      background: linear-gradient(90deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Cards & Grid Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-weight: 600; font-size: 0.85rem; color: var(--text); }
+    .help { color: var(--muted); font-size: 0.8rem; }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: 0.2s;
+      background: var(--card);
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.87rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.79rem; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--card-subtle); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { opacity: 0.9; }
+    .btn-purple { background: var(--purple-bg); color: var(--purple); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-gold { background: var(--gold-bg); color: #b45309; border: 1px solid #fde047; }
+    body.dark-mode .btn-gold { color: var(--gold); border-color: rgba(250, 204, 21, 0.4); }
+
+    /* Mode Selector Cards */
+    .mode-switch-bar {
+      display: inline-flex;
+      background: var(--card-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+    .mode-pill {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.87rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-pill.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* Sub-tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Preset Pills */
+    .preset-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .pill-btn:hover, .pill-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Active Test Header & Workspace */
+    .test-header {
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .status-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-blue { background: var(--primary-light); color: var(--primary); }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-gold { background: var(--gold-bg); color: #b45309; }
+    body.dark-mode .badge-gold { color: var(--gold); }
+
+    .timer-box {
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-box.low-time {
+      background: var(--danger-bg);
+      color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    /* Clean CBT Workspace (Left Question, Right Compact Palette) */
+    .exam-workspace {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 18px;
+      align-items: start;
+    }
+    .exam-workspace.omr-only {
+      grid-template-columns: 1fr;
+    }
+
+    .subject-tabs-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Question Viewer (Left Pane) */
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .q-text {
+      font-size: 1.12rem;
+      line-height: 1.65;
+      font-weight: 600;
+      margin-bottom: 18px;
+      white-space: pre-wrap;
+    }
+    .q-image-box {
+      margin-bottom: 18px;
+      text-align: center;
+      background: var(--card-subtle);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .q-image-box img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .mcq-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mcq-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      background: var(--card);
+    }
+    .mcq-option:hover { border-color: var(--primary); background: var(--card-subtle); }
+    .mcq-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .mcq-option.tutor-correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .mcq-option.tutor-wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .opt-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .mcq-option.selected .opt-circle {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /*Bookmark Button */
+    .bookmark-btn {
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .bookmark-btn.active {
+      background: var(--gold-bg);
+      color: #b45309;
+      border-color: var(--gold);
+    }
+    body.dark-mode .bookmark-btn.active {
+      color: var(--gold);
+    }
+
+    /* Right Pane: Clean Question Palette (No Redundant OMR in CBT) */
+    .palette-panel {
+      position: sticky;
+      top: 82px;
+      display: flex;
+      flex-direction: column;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 7px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 10px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .pal-btn {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+      transition: 0.12s;
+    }
+    .pal-btn.current-q {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .pal-btn.st-not-visited { background: var(--card); color: var(--muted); }
+    .pal-btn.st-not-answered { background: var(--danger-bg); color: var(--danger); border-color: rgba(220, 38, 38, 0.35); }
+    .pal-btn.st-answered { background: var(--success); color: #fff; border-color: var(--success); }
+    .pal-btn.rv-correct { background: var(--success); color: #fff; border-color: var(--success); }
+    .pal-btn.rv-wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .pal-btn.rv-skipped { background: var(--card-subtle); color: var(--muted); border: 1.5px dashed var(--muted); }
+    .pal-btn.st-review { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .pal-btn.st-ans-review {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+    .pal-btn.st-ans-review::after {
+      content: '';
+      width: 9px;
+      height: 9px;
+      background: #22c55e;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+    }
+    .pal-star {
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      font-size: 0.68rem;
+      line-height: 1;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 0.75rem;
+      margin-bottom: 12px;
+      color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+
+    /* Blank OMR Sheet Grid (Used ONLY in Blank OMR Mode) */
+    .omr-scroll {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      max-height: 68vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .omr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-subtle);
+      transition: 0.15s;
+    }
+    .omr-row.marked-review { border-left: 4px solid var(--purple); }
+    .omr-row.bookmarked-row { border-right: 4px solid var(--gold); }
+    .omr-qnum {
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 52px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .omr-bubbles { display: flex; gap: 6px; }
+    .bubble {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      user-select: none;
+      transition: 0.12s;
+    }
+    .bubble:hover { border-color: var(--primary); }
+    .bubble.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Evaluation Dashboard & Tables */
+    .kpi-card {
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.6rem; font-weight: 800; margin: 5px 0 2px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--card-subtle); font-weight: 700; color: var(--text); }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--card-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; background: var(--primary); }
+
+    /* Validation Box */
+    .validation-box {
+      padding: 11px 15px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+    }
+    .validation-box.error { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.3); }
+    .validation-box.success { background: var(--success-bg); color: var(--success); border: 1px solid rgba(22, 163, 74, 0.3); }
+
+    /* Custom Modal Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--card);
+      color: var(--text);
+      border-radius: var(--radius);
+      max-width: 580px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-card h3 { margin-top: 0; }
+
+    /* Toast Notification */
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    kbd {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 0.73rem;
+      font-family: monospace;
+    }
+
+    @media print {
+      header.app-header, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+
+    @media (max-width: 960px) {
+      .exam-workspace { grid-template-columns: 1fr; }
+      .palette-panel { position: static; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    /* Visual refresh: preserve the existing layout and all application behavior. */
+    :root {
+      --primary: #3157d5;
+      --primary-dark: #2546b8;
+      --primary-light: #edf2ff;
+      --bg: #f4f6fb;
+      --card-subtle: #f7f8fc;
+      --border: #e3e7f0;
+      --radius: 16px;
+      --shadow: 0 8px 26px rgba(27, 39, 79, 0.055), 0 1px 2px rgba(27, 39, 79, 0.035);
+    }
+    body.dark-mode {
+      --primary: #8ba7ff;
+      --primary-dark: #6f91f5;
+      --primary-light: rgba(116, 145, 255, 0.15);
+      --bg: #101522;
+      --card: #191f2e;
+      --card-subtle: #20283a;
+      --text: #eef2fb;
+      --muted: #a3adc1;
+      --border: #30394d;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+    body {
+      background-image: radial-gradient(ellipse at 10% 0%, rgba(78, 112, 230, 0.075), transparent 34rem);
+      letter-spacing: -0.01em;
+    }
+    .container { width: min(1360px, 94%); padding-top: 22px; }
+    header.app-header { padding: 16px 22px; border-radius: 18px; }
+    .brand h1 { letter-spacing: -0.035em; }
+    .main-nav { gap: 4px; }
+    .nav-btn { padding: 9px 13px; border-radius: 11px; }
+    .nav-btn.active { box-shadow: 0 5px 14px rgba(49, 87, 213, 0.2); }
+    .card {
+      padding: 24px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card h2, .card h3 { letter-spacing: -0.025em; }
+    input, select, textarea { border-radius: 11px; }
+    input:not([type="checkbox"]), select { min-height: 42px; }
+    textarea { line-height: 1.6; }
+    input:focus, select:focus, textarea:focus {
+      box-shadow: 0 0 0 4px rgba(49, 87, 213, 0.12);
+    }
+    .btn { border-radius: 11px; transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { box-shadow: 0 3px 9px rgba(49, 87, 213, 0.16); }
+    .btn-danger, .btn-purple, .btn-gold { border: 1px solid transparent; }
+    .btn-danger:hover { border-color: rgba(220, 38, 38, 0.18); }
+    .mode-switch-bar { border-radius: 14px; padding: 5px; }
+    .mode-pill, .tab-btn, .pill-btn { transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease; }
+    .mode-pill.active { border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(19, 30, 62, 0.08); }
+    .tab-btn { border-radius: 10px; }
+    .tab-btn.active { box-shadow: inset 0 0 0 1px rgba(49, 87, 213, 0.07); }
+    .test-header { border-radius: 16px; }
+    .mcq-option { border-width: 1.5px; box-shadow: 0 1px 2px rgba(25, 37, 72, 0.025); }
+    .mcq-option:hover { box-shadow: 0 5px 14px rgba(49, 87, 213, 0.08); transform: translateY(-1px); }
+    .palette-grid { scrollbar-color: var(--muted) transparent; }
+    .pal-btn { border-radius: 10px; }
+    .kpi-card { border-radius: 15px; background: linear-gradient(180deg, var(--card), var(--card-subtle)); }
+    table { border-spacing: 0; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.045em; color: var(--muted); }
+    th:first-child { border-radius: 9px 0 0 9px; }
+    th:last-child { border-radius: 0 9px 9px 0; }
+    td { line-height: 1.55; }
+    tbody tr { transition: background-color 0.14s ease; }
+    tbody tr:hover { background: rgba(49, 87, 213, 0.035); }
+    body.dark-mode tbody tr:hover { background: rgba(139, 167, 255, 0.055); }
+    .badge { letter-spacing: 0.01em; }
+    .modal-backdrop { background: rgba(12, 18, 34, 0.58); backdrop-filter: blur(5px); }
+    .modal-card { border-radius: 20px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28); }
+    .toast { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; }
+    :focus-visible { outline: 3px solid rgba(49, 87, 213, 0.42); outline-offset: 2px; }
+    @media (max-width: 960px) {
+      .container { width: min(100% - 28px, 720px); padding-top: 14px; }
+      .card { padding: 19px; }
+    }
+    @media (max-width: 600px) {
+      .container { width: calc(100% - 20px); padding-top: 10px; }
+      header.app-header { padding: 14px; }
+      .brand h1 { flex-wrap: wrap; font-size: 1.2rem; }
+      .main-nav { width: 100%; }
+      .nav-btn { flex: 1 1 auto; justify-content: center; padding: 8px 9px; font-size: 0.8rem; }
+      .card { padding: 16px; border-radius: 15px; }
+      .btn { justify-content: center; }
+      th, td { padding: 9px 10px; }
+      #toastContainer { left: 10px; right: 10px; bottom: 10px; }
+      .toast { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* =====================================================================
+       REFINED UI LAYER — "study desk": ink + indigo, OMR-bubble brand mark,
+       segmented navigation, focused exam surface. Visual only; no logic.
+       ===================================================================== */
+    :root {
+      --primary: #3447c9; --primary-dark: #2a3aa8; --primary-light: #eceffd;
+      --success: #15803d; --success-bg: #dcf5e4;
+      --danger: #d1332e; --danger-bg: #fdebea;
+      --warning: #b45309; --warning-bg: #fef1d6;
+      --purple: #6d3fd6; --purple-bg: #efe9fd;
+      --gold: #e0a100; --gold-bg: #fdf3cc;
+      --bg: #f2f4f8; --card: #ffffff; --card-subtle: #f5f6fa;
+      --text: #131a2f; --muted: #636c86; --border: #e1e5ee;
+      --ink: #131a2f; --radius: 16px;
+      --shadow: 0 1px 2px rgba(19, 26, 47, 0.04), 0 10px 28px -14px rgba(19, 26, 47, 0.14);
+    }
+    body.dark-mode {
+      --primary: #5b6cf2; --primary-dark: #4a5ae0; --primary-light: rgba(111, 127, 255, 0.16);
+      --success: #3ecf72; --success-bg: rgba(62, 207, 114, 0.14);
+      --danger: #f2625c; --danger-bg: rgba(242, 98, 92, 0.15);
+      --warning: #f0a53a; --warning-bg: rgba(240, 165, 58, 0.15);
+      --purple: #a98bff; --purple-bg: rgba(169, 139, 255, 0.16);
+      --gold: #f5c542; --gold-bg: rgba(245, 197, 66, 0.15);
+      --bg: #0c111f; --card: #151c31; --card-subtle: #1b2440;
+      --text: #eef1fb; --muted: #9aa4c2; --border: #27304d;
+      --ink: #eef1fb;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 32px -16px rgba(0, 0, 0, 0.55);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg); background-image: none; letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { letter-spacing: -0.02em; }
+    .card h2 { font-size: 1.3rem; font-weight: 800; }
+    .card h3 { font-weight: 700; }
+    .help { color: var(--muted); }
+    label { font-weight: 600; font-size: 0.8rem; color: var(--text); opacity: 0.82; }
+    ::selection { background: var(--primary-light); }
+    * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+    /* Header + segmented navigation */
+    header.app-header {
+      position: sticky; top: 10px; z-index: 30; padding: 10px 14px 10px 18px;
+      border-radius: 18px; background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: blur(14px) saturate(1.3);
+    }
+    .brand h1 { color: var(--text); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; gap: 10px; }
+    .brand-name { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px; background: var(--ink); position: relative; flex: none;
+      box-shadow: 0 4px 10px -4px rgba(19, 26, 47, 0.45);
+    }
+    .brand-mark::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); }
+    .brand-mark::after { content: ''; position: absolute; inset: 11.5px; border-radius: 50%; background: var(--gold); }
+    body.dark-mode .brand-mark { background: #27304d; }
+    .brand p { font-size: 0.78rem; margin-top: 3px; }
+    .main-nav { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 4px; gap: 2px; }
+    .nav-btn { border-radius: 10px; padding: 8px 13px; font-weight: 600; }
+    .nav-btn:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
+    .nav-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 2px rgba(19,26,47,0.08), 0 4px 12px -6px rgba(19,26,47,0.2); border-color: var(--border); }
+    .nav-btn.active .nav-count { background: var(--primary-light); color: var(--primary); }
+    .nav-count { font-weight: 700; }
+
+    /* Cards, fields, buttons */
+    .card { border-radius: var(--radius); padding: 24px; }
+    input, select, textarea { background: var(--card); border: 1px solid var(--border); border-radius: 10px; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
+    input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--muted) 55%, var(--border)); }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent); }
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); }
+    .btn { border-radius: 10px; font-weight: 650; letter-spacing: 0; }
+    .btn:hover { transform: none; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 6px 14px -8px var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { background: var(--card-subtle); border-color: color-mix(in srgb, var(--muted) 40%, var(--border)); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-purple { background: var(--purple-bg); color: var(--purple); }
+    .btn-gold { background: var(--gold-bg); color: color-mix(in srgb, var(--gold) 55%, var(--ink)); }
+    .mode-switch-bar, .sub-tabs { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 13px; }
+    .mode-pill.active, .tab-btn.active { background: var(--card); color: var(--primary); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(19,26,47,0.08), 0 4px 10px -6px rgba(19,26,47,0.2); }
+    .pill-btn { background: var(--card); padding: 4px 12px; font-weight: 600; }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .badge { font-weight: 650; font-size: 0.72rem; padding: 3px 10px; }
+
+    /* Tables */
+    th { text-transform: none; letter-spacing: 0; font-size: 0.78rem; font-weight: 700; color: var(--muted); background: var(--card-subtle); }
+    td { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: color-mix(in srgb, var(--primary) 4%, transparent); }
+    .src-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .src-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--muted); background: var(--card-subtle); border: 1px solid var(--border); border-radius: 7px; padding: 2px 8px; max-width: 100%; }
+    .src-chip b { color: var(--text); font-weight: 650; padding-right: 6px; border-right: 1px solid var(--border); }
+
+    /* Exam surface */
+    .test-header { background: var(--card); border-radius: var(--radius); }
+    .timer-box { background: var(--ink); color: var(--card); font-size: 1.1rem; padding: 7px 16px; border-radius: 11px; letter-spacing: 0.02em; box-shadow: 0 6px 14px -8px var(--ink); }
+    .timer-box.low-time { background: var(--danger); color: #fff; }
+    .q-text { font-size: 1.2rem; line-height: 1.65; font-weight: 600; letter-spacing: -0.01em; }
+    .mcq-option { border: 1.5px solid var(--border); border-radius: 13px; padding: 13px 16px; background: var(--card); box-shadow: none; gap: 14px; }
+    .mcq-option:hover { border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); background: color-mix(in srgb, var(--primary) 3%, var(--card)); box-shadow: none; transform: none; }
+    .mcq-option.selected { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent); }
+    .opt-circle { width: 34px; height: 34px; border-radius: 10px; border: 0; background: var(--card-subtle); color: var(--muted); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--border); }
+    .mcq-option.selected .opt-circle { background: var(--primary); color: #fff; box-shadow: none; }
+    .mcq-option.tutor-correct .opt-circle { background: var(--success); color: #fff; box-shadow: none; }
+    .mcq-option.tutor-wrong .opt-circle { background: var(--danger); color: #fff; box-shadow: none; }
+    .palette-panel { border-radius: var(--radius); }
+    .palette-grid { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 12px; }
+    .pal-btn { border-radius: 9px; font-weight: 700; }
+    .pal-btn.current-q { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+    .pal-btn.st-not-visited { background: var(--card); }
+    .pal-btn.rv-skipped { background: var(--card); }
+    kbd { border-radius: 6px; background: var(--card); border: 1px solid var(--border); border-bottom-width: 2px; }
+    body:has(#testScreen:not(.hidden)) header.app-header { position: static; padding: 8px 14px 8px 16px; }
+    body:has(#testScreen:not(.hidden)) .brand p,
+    body:has(#testScreen:not(.hidden)) #headerStorageBadge { display: none; }
+
+    /* Results */
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: none; }
+    .kpi-val { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+    .bar-bg { border-radius: 999px; } .bar-fill { border-radius: 999px; }
+
+    /* Dialogs & toasts */
+    .modal-card { border-radius: 20px; border: 1px solid var(--border); }
+    .toast { background: var(--ink); color: var(--card); border: 0; border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.5); }
+    body.dark-mode .pal-btn.st-answered, body.dark-mode .pal-btn.rv-correct { color: #06240f; }
+    body.dark-mode .pal-btn.rv-wrong { color: #2a0a09; }
+
+    /* Post-exam bulk bookmark bar */
+    .bulk-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; margin-bottom: 12px; background: var(--card-subtle); border: 1px solid var(--border); border-radius: 12px; }
+    .bulk-bar.has-selection { background: var(--primary-light); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+    .bulk-all { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; font-size: 0.85rem; opacity: 1; }
+    .bulk-all input, #reviewTableBody input[type="checkbox"], #reviewSelectAll { width: 17px; height: 17px; min-height: 0; accent-color: var(--primary); cursor: pointer; }
+    .bulk-count { font-size: 0.85rem; color: var(--muted); }
+    .bulk-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+    .bulk-actions .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #reviewTableBody tr.row-selected { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+    @media (max-width: 600px) {
+      header.app-header { position: static; }
+      .main-nav { width: 100%; }
+      .q-text { font-size: 1.08rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ==================== CLEAN GLOBAL HEADER & 4-TAB NAVIGATION ==================== -->
+    <header id="appHeader" class="app-header">
+      <div class="brand">
+        <h1>
+          <span class="brand-name"><i class="brand-mark" aria-hidden="true"></i>ProOMR</span>
+          <span class="badge badge-blue">v4.0</span>
+          <span id="headerStorageBadge" class="badge badge-green" style="font-weight:600;" title="IndexedDB Storage">⚡ IndexedDB</span>
+        </h1>
+        <p>Focused CBT Exam, Blank OMR Evaluator & Smart Question Bank (English + ಕನ್ನಡ)</p>
+      </div>
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-btn active" data-view="setupScreen" onclick="switchMainView('setupScreen')">
+          📝 New Exam
+        </button>
+        <button class="nav-btn" data-view="questionBankScreen" onclick="switchMainView('questionBankScreen')">
+          📚 Question Bank <span id="navBankCount" class="nav-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="savedManagerScreen" onclick="switchMainView('savedManagerScreen')">
+          🗂️ Saved & History <span id="navSavedCount" class="nav-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="backupScreen" onclick="switchMainView('backupScreen')">
+          ⚙️ Backup
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleDarkMode()" id="darkModeBtn" title="Toggle Dark/Light Theme">
+          🌙
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== INCOMPLETE ATTEMPT RESUME BANNER ==================== -->
+    <div id="resumeBanner" class="resume-banner hidden">
+      <div>
+        <strong style="font-size:1rem;">⏱️ Resume Unfinished Exam</strong>
+        <div id="resumeBannerDetails" style="font-size:0.84rem; opacity:0.92; margin-top:2px;"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-success btn-sm" onclick="resumeLatestInProgressAttempt()">▶ Continue Exam</button>
+        <button class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.15); color:#fff; border:0;" onclick="discardLatestInProgressAttempt()">Discard</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: SIMPLE & CLEAN NEW EXAM SETUP ==================== -->
+    <section id="setupScreen">
+      <!-- Clean Mode Switcher -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="mode-switch-bar">
+          <button id="tabCBT" class="mode-pill active" onclick="switchSetupMode('cbt')">
+            💻 CBT Online Test (With Questions)
+          </button>
+          <button id="tabOMR" class="mode-pill" onclick="switchSetupMode('omr')">
+            🫧 Blank OMR Sheet (For PDF / Paper Tests)
+          </button>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-gold btn-sm" onclick="startSmartRevisionTest('bookmarks')">⭐ Practice Bookmarked (<span id="setupBookmarkCount">0</span>)</button>
+          <button class="btn btn-purple btn-sm" onclick="startSmartRevisionTest('mistakes')">🎯 Practice Past Mistakes</button>
+        </div>
+      </div>
+
+      <!-- Simplified Exam Settings Card -->
+      <div class="card">
+        <div class="grid-4">
+          <div class="field" style="grid-column: span 2;">
+            <label>Exam / Test Title</label>
+            <input id="cfgTestName" type="text" placeholder="e.g., KAS / FDA General Studies Mock Test 1" value="General Competitive Mock Test 1" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Subject Folder (optional)</label>
+            <input id="cfgSubjectFolder" type="text" list="subjectFolderOptions" placeholder="Choose or type a subject folder" />
+          </div>
+          <div class="field">
+            <label>Time Limit (Minutes)</label>
+            <input id="cfgTime" type="number" min="1" max="360" value="15" />
+          </div>
+          <div class="field">
+            <label>Test Style</label>
+            <select id="cfgTutorMode">
+              <option value="false">Standard Exam (Results at End)</option>
+              <option value="true">Tutor / Practice (Instant Answer)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="field">
+            <label>Correct Marks (+)</label>
+            <input id="cfgPositive" type="number" step="0.25" min="0.25" value="4" />
+            <div class="preset-pills">
+              <button type="button" class="pill-btn" onclick="setPositivePreset(1)">+1</button>
+              <button type="button" class="pill-btn" onclick="setPositivePreset(2)">+2</button>
+              <button type="button" class="pill-btn" onclick="setPositivePreset(4)">+4</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Negative Marks (-)</label>
+            <input id="cfgNegative" type="number" step="0.01" min="0" value="1" />
+            <div class="preset-pills">
+              <button type="button" class="pill-btn" onclick="setNegativePreset(0)">0</button>
+              <button type="button" class="pill-btn" onclick="setNegativePreset(0.25)">-0.25</button>
+              <button type="button" class="pill-btn" onclick="setNegativePreset(0.33)">-0.33</button>
+              <button type="button" class="pill-btn" onclick="setNegativePreset(1)">-1</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Proctoring (Tab Alert)</label>
+            <select id="cfgProctor">
+              <option value="false" selected>Off (Relaxed Practice)</option>
+              <option value="true">Strict (Fullscreen + Tab Alert)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Auto-Save New Qs to Bank</label>
+            <select id="cfgAutoSaveToBank">
+              <option value="true" selected>Yes — Save to Question Bank</option>
+              <option value="false">No — This test only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- CBT QUESTION SOURCE PANEL -->
+      <div id="cbtSetupPanel" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0; font-size:1.08rem;">Questions for This Exam</h3>
+            <p class="help" style="margin:2px 0 0;">Pick from Question Bank, paste text/JSON, or add manually.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="loadRandomFromBankToBuilder(10)">🎲 Load 10 Random from Bank</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadSampleQuestions('english')">Sample (English)</button>
+            <button class="btn btn-purple btn-sm" onclick="loadSampleQuestions('bilingual')">Sample (ಕನ್ನಡ + EN)</button>
+          </div>
+        </div>
+
+        <!-- Clean Source Tabs -->
+        <div class="sub-tabs">
+          <button id="subTabBulk" class="tab-btn active" onclick="switchImportTab('bulk')">📋 Quick Paste (Q/A or Pipe)</button>
+          <button id="subTabManual" class="tab-btn" onclick="switchImportTab('manual')">✍️ Add Question Form</button>
+          <button id="subTabJSON" class="tab-btn" onclick="switchImportTab('json')">📄 Raw JSON (<span id="builderQCountBadge">0</span> Qs)</button>
+        </div>
+
+        <!-- SUB-TAB 1: BULK COPY-PASTE -->
+        <div id="importPaneBulk">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <span class="help">Paste <strong>Q: / A) / B) / Ans:</strong> blocks or <strong>Pipe lines</strong> (`Subject | Topic | Easy | Question | A | B | C | D | Ans | Exp`).</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadBulkSampleTemplate('block')">Insert Sample Text</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadBulkSampleTemplate('pipe')">Insert Pipe Sample</button>
+            </div>
+          </div>
+          <textarea id="bulkPasteInput" rows="7" placeholder="Q: ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು? (Which is the capital of Karnataka?)
+Subject: Karnataka GK
+A) ಮೈಸೂರು (Mysuru)
+B) ಬೆಂಗಳೂರು (Bengaluru)
+C) ಹುಬ್ಬಳ್ಳಿ (Hubballi)
+D) ಮಂಗಳೂರು (Mangaluru)
+Ans: B
+Exp: Bengaluru is the capital of Karnataka."></textarea>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn btn-purple btn-sm" onclick="convertBulkPasteToJSON()">⚡ Load Pasted Questions into Exam</button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: MANUAL ENTRY -->
+        <div id="importPaneManual" class="hidden">
+          <div style="background:var(--card-subtle); padding:16px; border-radius:12px; border:1px solid var(--border);">
+            <div class="grid-3">
+              <div class="field">
+                <label>Subject</label>
+                <input id="manSubject" type="text" value="General Knowledge" />
+              </div>
+              <div class="field">
+                <label>Topic</label>
+                <input id="manTopic" type="text" value="General" />
+              </div>
+              <div class="field">
+                <label>Difficulty</label>
+                <select id="manDifficulty">
+                  <option value="Easy">Easy</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Question Text (English / ಕನ್ನಡ)</label>
+                <textarea id="manQuestion" rows="2" placeholder="Enter question..."></textarea>
+              </div>
+              <div class="field"><label>Option A</label><input id="manOptA" type="text" /></div>
+              <div class="field"><label>Option B</label><input id="manOptB" type="text" /></div>
+              <div class="field"><label>Option C</label><input id="manOptC" type="text" /></div>
+              <div class="field"><label>Option D</label><input id="manOptD" type="text" /></div>
+              <div class="field">
+                <label>Correct Answer</label>
+                <select id="manAnswer">
+                  <option value="A">Option A</option>
+                  <option value="B">Option B</option>
+                  <option value="C">Option C</option>
+                  <option value="D">Option D</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Explanation (Optional)</label>
+                <input id="manExplanation" type="text" placeholder="Short solution..." />
+              </div>
+              <div class="field full">
+                <label>Attach Diagram / Image (Optional)</label>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <input id="manImageInput" type="file" accept="image/*" style="max-width:300px;" onchange="handleManualImageUpload(this)" />
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="clearManualImagePreview()">Clear</button>
+                  <span id="manImageStatus" class="help">No image</span>
+                </div>
+                <div id="manImagePreviewWrap" class="hidden" style="margin-top:6px;">
+                  <img id="manImagePreview" src="" alt="Preview" style="max-height:90px; border-radius:8px;" />
+                </div>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="appendManualQuestionToBuilder()">➕ Add Question to Exam</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="clearManualEntryForm()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 3: RAW JSON -->
+        <div id="importPaneJSON" class="hidden">
+          <textarea id="questionBankInput" rows="8"></textarea>
+        </div>
+
+        <!-- Validation & Collapsible Preview -->
+        <div id="importValidationOutput" class="hidden"></div>
+
+        <div id="importPreviewContainer" class="hidden" style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:0.86rem;">Loaded Questions Preview (<span id="previewCountLabel">0</span>)</strong>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('importPreviewContainer').classList.add('hidden')">Hide List</button>
+          </div>
+          <div style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Subject</th>
+                  <th>Question</th>
+                  <th>Key</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="importPreviewTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Launch Bar -->
+        <div class="btn-row" style="border-top:1px solid var(--border); padding-top:16px; margin-top:16px; justify-content:space-between;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" onclick="validateAndPreviewCurrentInput(true)">🔍 Preview Loaded Questions</button>
+            <button type="button" class="btn btn-secondary" onclick="saveCurrentTestConfig('cbt')">💾 Save Template</button>
+          </div>
+          <button type="button" class="btn btn-primary" style="padding:11px 22px; font-size:0.95rem;" onclick="startExam('cbt')">🚀 Start CBT Exam</button>
+        </div>
+      </div>
+
+      <!-- BLANK OMR SETUP PANEL -->
+      <div id="omrSetupPanel" class="card hidden">
+        <h3 style="margin-top:0; font-size:1.08rem;">Blank Digital OMR Sheet Configuration</h3>
+        <p class="help">Use this mode when solving questions from a physical book or PDF question paper.</p>
+        <div class="grid-3">
+          <div class="field">
+            <label>Total Questions</label>
+            <input id="cfgTotalQ" type="number" min="1" max="200" value="30" />
+          </div>
+          <div class="field">
+            <label>Options per Question (A-D or A-E)</label>
+            <input id="cfgOptCount" type="number" min="2" max="6" value="4" />
+          </div>
+          <div class="field">
+            <label>Pre-load Answer Key (Optional)</label>
+            <input id="cfgPreKey" type="text" placeholder="ABCDABCD... (or enter after test)" />
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-secondary" onclick="saveCurrentTestConfig('omr')">💾 Save OMR Template</button>
+          <button type="button" class="btn btn-primary" style="padding:11px 22px; font-size:0.95rem;" onclick="startExam('omr')">🚀 Start Blank OMR Sheet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: USABLE QUESTION BANK & BOOKMARKS ==================== -->
+    <section id="questionBankScreen" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0; font-size:1.25rem;">📚 Question Bank & Bookmarks</h2>
+            <p class="help" style="margin:3px 0 0;">Star important questions, filter by subject folder / exam name, or launch an instant practice test directly.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="openBankQuestionModal()">+ Add Question</button>
+            <button class="btn btn-purple btn-sm" onclick="launchQuickBankPractice(10)">⚡ Quick Practice (10 Random)</button>
+            <button class="btn btn-primary btn-sm" onclick="launchTestDirectlyFromSelectedBank()">🚀 Start Exam with Selected (<span id="bankSelectedCount">0</span>)</button>
+          </div>
+        </div>
+
+        <!-- Quick Filter Pills (All vs Bookmarked) -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div class="preset-pills" id="bankQuickFilterPills">
+            <button type="button" class="pill-btn active" data-bfilter="ALL" onclick="setBankBookmarkFilter('ALL')">All Questions (<span id="bankTotalCountLabel">0</span>)</button>
+            <button type="button" class="pill-btn" data-bfilter="BOOKMARKED" onclick="setBankBookmarkFilter('BOOKMARKED')">⭐ Bookmarked Only (<span id="bankBookmarkCountLabel">0</span>)</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="seedBilingualBankPack()">🇮🇳 Reset / Load Sample Pack (ಕನ್ನಡ + EN)</button>
+        </div>
+        <div class="btn-row" style="margin:0 0 12px;">
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteSelectedBankQuestions()">🗑️ Delete Selected (<span id="bankSelectedDeleteCount">0</span>)</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteAllBankQuestions()">🗑️ Delete All Questions</button>
+        </div>
+
+        <!-- Search & Dropdown Filters -->
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="field">
+            <input id="bankSearchInput" type="text" placeholder="🔍 Search question, topic, ಕನ್ನಡ..." oninput="renderQuestionBankView()" />
+          </div>
+          <div class="field">
+            <select id="bankFolderFilter" onchange="renderQuestionBankView()" title="Subject Folder">
+              <option value="ALL">All Subject Folders</option>
+            </select>
+          </div>
+          <div class="field">
+            <select id="bankExamFilter" onchange="renderQuestionBankView()" title="Exam Name">
+              <option value="ALL">All Exams</option>
+            </select>
+          </div>
+          <div class="field">
+            <select id="bankDifficultyFilter" onchange="renderQuestionBankView()">
+              <option value="ALL">All Difficulties</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="bankSelectAllCheckbox" onchange="toggleSelectAllBankQuestions(this.checked)" /></th>
+                <th style="width:42px;">⭐</th>
+                <th>Subject & Topic</th>
+                <th>Question & Options</th>
+                <th>Key</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="questionBankTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SAVED TESTS & ATTEMPTS HISTORY ==================== -->
+    <section id="savedManagerScreen" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0; font-size:1.2rem;">📊 Exam Attempts History</h2>
+            <p class="help" style="margin:2px 0 0;">Resume unfinished sessions or open full evaluation reports for completed exams.</p>
+          </div>
+          <select id="attemptStatusFilter" style="width:auto;" onchange="renderSavedManagerView()">
+            <option value="ALL">All Attempts</option>
+            <option value="in_progress">In-Progress Only</option>
+            <option value="completed">Completed Only</option>
+          </select>
+          <select id="attemptSubjectFilter" style="width:auto;" onchange="renderSavedManagerView()"><option value="ALL">All Subject Folders</option></select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject Folder</th>
+                <th>Exam Name</th>
+                <th>Mode</th>
+                <th>Status</th>
+                <th>Score / Progress</th>
+                <th>Accuracy</th>
+                <th>Time</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="savedAttemptsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0; font-size:1.2rem;">🗂️ Saved Exam Templates</h2>
+            <p class="help" style="margin:2px 0 0;">Re-take any saved exam or manage templates.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="switchMainView('setupScreen')">+ Create New Exam</button>
+          <select id="templateSubjectFilter" style="width:auto;" onchange="renderSavedManagerView()"><option value="ALL">All Subject Folders</option></select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject Folder</th>
+                <th>Template Name</th>
+                <th>Mode</th>
+                <th>Questions</th>
+                <th>Marking</th>
+                <th>Duration</th>
+                <th>Attempts</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="savedTestsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <datalist id="subjectFolderOptions"></datalist>
+
+    <!-- ==================== VIEW 4: STORAGE & BACKUP ==================== -->
+    <section id="backupScreen" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin:0;">⚡ IndexedDB Storage & Backup</h3>
+            <span id="persistStatusBadge" class="badge badge-blue">Checking...</span>
+          </div>
+          <p class="help">All questions, bookmarks, diagrams, and attempt logs are stored locally in IndexedDB.</p>
+          <div id="storageStatsBox" style="background:var(--card-subtle); padding:14px; border-radius:10px; border:1px solid var(--border); margin:14px 0; font-size:0.86rem; line-height:1.7;"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="exportFullDatabaseJSON()">💾 Export Full Backup (.json)</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportQuestionBankOnlyJSON()">📚 Export Question Bank (.json)</button>
+            <button class="btn btn-purple btn-sm" onclick="requestPersistentDiskStorage()">🔒 Lock Persistent Storage</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📥 Restore Backup</h3>
+          <p class="help">Restore a ProOMR JSON backup file. "Merge" keeps your current data and adds new items.</p>
+          <div class="field" style="margin-bottom:12px;">
+            <label>Restore Mode</label>
+            <select id="restoreModeSelect">
+              <option value="merge">Merge (Safe — keep existing data)</option>
+              <option value="overwrite">Overwrite All Data</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Select Backup JSON File</label>
+            <input type="file" id="restoreFileInput" accept=".json,application/json" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-success btn-sm" onclick="importBackupFileJSON()">🔄 Restore File</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmResetAllStorage()">🗑️ Reset All Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVE TEST ENVIRONMENT (CBT OR BLANK OMR) ==================== -->
+    <section id="testScreen" class="hidden">
+      <div id="reviewModeBanner" class="card hidden" style="border:1px solid var(--primary); background:var(--primary-light); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div><strong>🔍 Reviewing Submitted Test</strong><div class="help">Read-only mode — your submitted answers and saved data cannot be changed.</div></div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="exitReviewMode()">← Back to Results</button>
+      </div>
+      <div class="test-header">
+        <div class="status-badges">
+          <strong id="activeTestTitleBadge" style="font-size:0.95rem;">Exam</strong>
+          <span id="modeBadge" class="badge badge-blue">CBT</span>
+          <span id="answeredBadge" class="badge badge-green">Answered: 0/0</span>
+          <span id="reviewBadge" class="badge badge-purple">Review: 0</span>
+          <span id="bookmarkHeaderBadge" class="badge badge-gold">⭐ 0</span>
+          <span id="proctorBadge" class="badge badge-warn hidden">Tab Switches: 0</span>
+          <span id="autoSaveBadge" class="help">✓ Saved</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div id="timerDisplay" class="timer-box">00:00</div>
+          <button class="btn btn-secondary btn-sm" onclick="pauseAndSaveExam()">⏸️ Pause</button>
+          <button class="btn btn-danger btn-sm" onclick="openSubmitConfirmationModal()">Submit Exam</button>
+        </div>
+      </div>
+
+      <div id="examWorkspace" class="exam-workspace">
+        <!-- LEFT PANE: CBT Question Display (Shown in CBT Mode, Hidden in Blank OMR Mode) -->
+        <div id="questionPane" class="card">
+          <div id="testSubjectPills" class="subject-tabs-bar"></div>
+
+          <div class="q-header">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong id="qNumberTitle" style="font-size:1.08rem;">Question 1</strong>
+              <span id="qSubjectBadge" class="badge badge-blue">General</span>
+              <span id="qDiffBadge" class="badge badge-warn">Medium</span>
+              <span id="qMarksBadge" class="help" style="font-weight:700; color:var(--success);">+4 / -1</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="qTimeSpent" class="help">0s</span>
+              <button type="button" id="activeBookmarkBtn" class="bookmark-btn" onclick="toggleBookmarkCurrentQuestion()" title="Bookmark Question (Shortcut: B)">
+                ☆ Bookmark
+              </button>
+            </div>
+          </div>
+
+          <div id="qTextDisplay" class="q-text"></div>
+          <div id="qImageDisplayBox" class="q-image-box hidden">
+            <img id="qImageElement" src="" alt="Question Diagram" />
+          </div>
+          <div id="qOptionsContainer" class="mcq-options"></div>
+
+          <!-- Instant Tutor Feedback Box (Shown when Tutor Mode is active or Check Answer clicked) -->
+          <div id="tutorFeedbackBox" class="validation-box success hidden" style="margin-top:16px;"></div>
+
+          <div class="btn-row" style="justify-content: space-between; margin-top: 22px; border-top:1px solid var(--border); padding-top:16px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-purple btn-sm" onclick="toggleMarkForReview()" title="Shortcut: M">🟣 Mark for Review</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="clearCurrentResponse()" title="Shortcut: C">Clear</button>
+              <button type="button" id="checkAnswerBtn" class="btn btn-secondary btn-sm" onclick="revealTutorAnswerForCurrent()">👁️ Check Answer</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="navigateQuestion(-1)" title="Shortcut: Left Arrow">← Prev</button>
+              <button type="button" class="btn btn-primary" onclick="navigateQuestion(1)" title="Shortcut: Right Arrow">Next →</button>
+            </div>
+          </div>
+
+          <div class="help" style="margin-top:12px; display:flex; gap:12px; flex-wrap:wrap;">
+            <span>Shortcuts: <kbd>A</kbd>-<kbd>D</kbd> or <kbd>1</kbd>-<kbd>4</kbd> Select</span>
+            <span><kbd>←</kbd> <kbd>→</kbd> Navigate</span>
+            <span><kbd>B</kbd> Bookmark</span>
+            <span><kbd>M</kbd> Review</span>
+            <span><kbd>C</kbd> Clear</span>
+          </div>
+        </div>
+
+        <!-- RIGHT PANE (In CBT Mode: ONLY Clean Question Palette; In Blank OMR Mode: Full OMR Bubble Sheet) -->
+        <div id="rightSidebarPanel" class="card palette-panel">
+          <!-- CBT Question Palette Section -->
+          <div id="cbtPaletteSection">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h3 style="margin:0; font-size:0.98rem;">Question Palette</h3>
+              <span id="paletteSummaryText" class="help"></span>
+            </div>
+
+            <!-- Palette Filter Pills -->
+            <div class="preset-pills" style="margin-bottom:10px;" id="paletteFilterBar">
+              <button type="button" class="pill-btn active" data-pfilter="ALL" onclick="setPaletteFilter('ALL')">All</button>
+              <button type="button" class="pill-btn" data-pfilter="UNANSWERED" onclick="setPaletteFilter('UNANSWERED')">Unanswered</button>
+              <button type="button" class="pill-btn" data-pfilter="REVIEW" onclick="setPaletteFilter('REVIEW')">Review</button>
+              <button type="button" class="pill-btn" data-pfilter="BOOKMARKED" onclick="setPaletteFilter('BOOKMARKED')">⭐</button>
+            </div>
+
+            <div id="questionPaletteGrid" class="palette-grid"></div>
+
+            <div class="legend" id="paletteLegend">
+              <div class="legend-item"><span class="dot" style="background:var(--success)"></span> Answered</div>
+              <div class="legend-item"><span class="dot" style="background:var(--danger-bg); border:1px solid var(--danger)"></span> Unanswered</div>
+              <div class="legend-item"><span class="dot" style="background:var(--purple)"></span> Review</div>
+              <div class="legend-item"><span class="dot" style="background:var(--card-subtle); border:1px solid var(--border)"></span> Not Visited</div>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:6px;" onclick="openSubmitConfirmationModal()">
+              ✅ Finish & Submit Exam
+            </button>
+          </div>
+
+          <!-- Blank OMR Bubble Sheet Section (Strictly hidden in CBT mode, shown ONLY in Blank OMR Mode) -->
+          <div id="blankOmrSheetSection" class="hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0;">🫧 Digital OMR Response Sheet</h3>
+                <p class="help" style="margin:2px 0 0;">Click bubbles to shade your answers. Click ☆ to bookmark any question number for review.</p>
+              </div>
+            </div>
+            <div id="omrSheetList" class="omr-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== POST-TEST ANSWER KEY ENTRY (FOR BLANK OMR) ==================== -->
+    <section id="keyEntryScreen" class="card hidden">
+      <h2>Enter Official Answer Key</h2>
+      <p class="help">Type or paste the correct options in sequence (e.g., ABCD...) for all <strong id="keyEntryTotalQ">0</strong> questions.</p>
+      <div class="field">
+        <input id="postAnswerKeyInput" type="text" placeholder="ABCDABCD..." oninput="this.value = this.value.toUpperCase()" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="finalizeBlankOMREvaluation()">Evaluate OMR Sheet</button>
+      </div>
+    </section>
+
+    <!-- ==================== EVALUATION REPORT & ANALYTICS ==================== -->
+    <section id="resultScreen" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 id="evalReportTitle" style="margin:0; font-size:1.3rem;">Evaluation Report</h2>
+            <p id="evalSubHeader" class="help" style="margin:4px 0 0;"></p>
+          </div>
+          <div class="btn-row no-print" style="margin:0;">
+            <button id="reviewAttemptBtn" class="btn btn-primary btn-sm" onclick="enterReviewMode()">🔍 Review Questions</button>
+            <button class="btn btn-gold btn-sm" onclick="startSmartRevisionTest('bookmarks')">⭐ Practice Bookmarks</button>
+            <button class="btn btn-purple btn-sm" onclick="reattemptCurrentTest()">🔄 Re-Attempt</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportCSVReport()">📊 CSV</button>
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print</button>
+            <button class="btn btn-primary btn-sm" onclick="switchMainView('setupScreen')">New Exam</button>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-top:16px;">
+          <div class="kpi-card">
+            <div class="help">Final Net Score</div>
+            <div id="resScore" class="kpi-val" style="color:var(--primary)">0</div>
+            <div id="resPercentage" class="kpi-sub">0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="help">Correct / Wrong / Skipped</div>
+            <div id="resBreakdownCounts" class="kpi-val" style="font-size:1.35rem;">0 / 0 / 0</div>
+            <div id="resAccuracy" class="kpi-sub">Accuracy: 0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="help">Speed Analytics</div>
+            <div id="resAvgTime" class="kpi-val">0s</div>
+            <div id="resTimeSplit" class="kpi-sub">Correct: 0s | Wrong: 0s</div>
+          </div>
+          <div class="kpi-card">
+            <div class="help">Bookmarked in Test</div>
+            <div id="resIntegrity" class="kpi-val" style="color:var(--gold)">⭐ 0</div>
+            <div id="resTabCount" class="kpi-sub">Synced to Question Bank</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject Breakdown -->
+      <div class="card">
+        <h3 style="margin-top:0; font-size:1.05rem;">Subject-Wise Performance</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Total Qs</th>
+                <th>Correct</th>
+                <th>Wrong</th>
+                <th>Skipped</th>
+                <th>Net Score</th>
+                <th>Accuracy</th>
+              </tr>
+            </thead>
+            <tbody id="subjectTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed Question Review with Bookmark Toggle -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:1.05rem;">Question-by-Question Review & Solutions</h3>
+          <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="reviewSubjectFilter" style="width:auto;" onchange="onReviewFilterChange()" title="Filter by subject">
+            <option value="ALL">All Subjects</option>
+          </select>
+          <select id="reviewFilter" style="width:auto;" onchange="onReviewFilterChange()">
+            <option value="ALL">Show All Questions</option>
+            <option value="BOOKMARKED">⭐ Bookmarked Questions Only</option>
+            <option value="WRONG">❌ Wrong Answers Only</option>
+            <option value="UNANSWERED">⚪ Skipped / Unanswered Only</option>
+            <option value="CORRECT">✅ Correct Answers Only</option>
+            <option value="REVIEW">🟣 Marked for Review</option>
+          </select>
+          </div>
+        </div>
+        <div class="bulk-bar no-print" id="reviewBulkBar">
+          <label class="bulk-all"><input type="checkbox" id="reviewSelectAllTop" onchange="toggleReviewSelectAll(this.checked)" /> Select all filtered (<span id="reviewVisibleCount">0</span>)</label>
+          <span class="bulk-count"><b id="reviewSelectedCount">0</b> selected</span>
+          <div class="bulk-actions">
+            <button type="button" class="btn btn-gold btn-sm" id="reviewBulkAddBtn" onclick="bulkBookmarkSelected(true)">⭐ Bookmark Selected</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="reviewBulkRemoveBtn" onclick="bulkBookmarkSelected(false)">☆ Remove Bookmark</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearReviewSelection()">Clear</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="no-print" style="width:34px;"><input type="checkbox" id="reviewSelectAll" onchange="toggleReviewSelectAll(this.checked)" title="Select all filtered questions" /></th>
+                <th>Q#</th>
+                <th>⭐</th>
+                <th>Subject</th>
+                <th>Question & Explanation</th>
+                <th>Your Ans</th>
+                <th>Correct Key</th>
+                <th>Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="reviewTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Previous Attempt History Comparison -->
+      <div id="attemptHistoryCompareCard" class="card">
+        <h3 style="margin-top:0; font-size:1.05rem;">📈 Attempt History for This Test</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Attempt #</th>
+                <th>Date & Time</th>
+                <th>Score</th>
+                <th>C / W / S</th>
+                <th>Accuracy</th>
+                <th>Time</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="testHistoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODALS & TOASTS ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalContent" class="modal-card"></div>
+  </div>
+  <div id="toastContainer"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN SAMPLE PACKS & STATE DECLARATIONS (FIXED & COMPLETE)
+    // =========================================================================
+    const SAMPLE_QUESTIONS = [
+      {
+        subject: "Computer Science",
+        topic: "Data Structures",
+        difficulty: "Easy",
+        question: "Which data structure operates on the LIFO (Last In, First Out) principle?",
+        options: ["Queue", "Stack", "Linked List", "Binary Tree"],
+        answer: "B",
+        explanation: "A Stack inserts (push) and removes (pop) elements from the same top end, following LIFO."
+      },
+      {
+        subject: "Mathematics",
+        topic: "Speed & Distance",
+        difficulty: "Medium",
+        question: "If a train travels 120 km in 2 hours, what is its average speed in m/s?",
+        options: ["16.67 m/s", "60 m/s", "20 m/s", "15.5 m/s"],
+        answer: "A",
+        explanation: "Speed = 60 km/h. Multiply by 5/18 to convert to m/s: 60 × (5/18) = 16.67 m/s."
+      },
+      {
+        subject: "General Science",
+        topic: "Electricity",
+        difficulty: "Easy",
+        question: "What is the SI unit of electrical resistance?",
+        options: ["Farad", "Ampere", "Ohm", "Volt"],
+        answer: "C",
+        explanation: "Electrical resistance is measured in Ohms (Ω), defined by Ohm's Law (R = V/I)."
+      },
+      {
+        subject: "Logical Reasoning",
+        topic: "Number Series",
+        difficulty: "Medium",
+        question: "Find the next number in the series: 2, 6, 12, 20, 30, ?",
+        options: ["38", "40", "42", "44"],
+        answer: "C",
+        explanation: "Differences between consecutive terms are +4, +6, +8, +10, so the next is +12 (30 + 12 = 42)."
+      },
+      {
+        subject: "Computer Science",
+        topic: "Algorithms",
+        difficulty: "Medium",
+        question: "What is the worst-case time complexity of Binary Search on a sorted array of size n?",
+        options: ["O(n)", "O(n log n)", "O(log n)", "O(1)"],
+        answer: "C",
+        explanation: "Binary search halves the search space on each step, yielding O(log n) worst-case complexity."
+      }
+    ];
+
+    const BILINGUAL_KANNADA_QUESTIONS = [
+      {
+        subject: "Karnataka GK",
+        topic: "State Symbols",
+        difficulty: "Easy",
+        question: "ಕರ್ನಾಟಕದ ರಾಜ್ಯ ಮರ ಯಾವುದು? (Which is the State Tree of Karnataka?)",
+        options: ["ಆಲದ ಮರ (Banyan)", "ಶ್ರೀಗಂಧದ ಮರ (Sandalwood)", "ಬೇವಿನ ಮರ (Neem)", "ತೆಂಗಿನ ಮರ (Coconut)"],
+        answer: "B",
+        explanation: "ಶ್ರೀಗಂಧದ ಮರ (Sandalwood) ಕರ್ನಾಟಕದ ಅಧಿಕೃತ ರಾಜ್ಯ ಮರವಾಗಿದೆ."
+      },
+      {
+        subject: "ಕನ್ನಡ ಸಾಹಿತ್ಯ",
+        topic: "ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ",
+        difficulty: "Easy",
+        question: "ಕನ್ನಡಕ್ಕೆ ಪ್ರಥಮ ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ತಂದುಕೊಟ್ಟ ಕೃತಿ ಯಾವುದು? (Which work won the first Jnanpith Award for Kannada?)",
+        options: ["ಮೂಕಜ್ಜಿಯ ಕನಸುಗಳು", "ಶ್ರೀ ರಾಮಾಯಣ ದರ್ಶನಂ", "ಚಿಕವೀರ ರಾಜೇಂದ್ರ", "ನಾಕುತಂತಿ"],
+        answer: "B",
+        explanation: "ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ಅವರ 'ಶ್ರೀ ರಾಮಾಯಣ ದರ್ಶನಂ' ಕೃತಿಗೆ 1967ರಲ್ಲಿ ಪ್ರಥಮ ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ಲಭಿಸಿತು."
+      },
+      {
+        subject: "Indian Polity",
+        topic: "Constitution",
+        difficulty: "Easy",
+        question: "ಭಾರತದ ಸಂವಿಧಾನದ ಶಿಲ್ಪಿ ಎಂದು ಯಾರನ್ನು ಕರೆಯಲಾಗುತ್ತದೆ? (Who is known as the Chief Architect of the Indian Constitution?)",
+        options: ["ಮಹಾತ್ಮ ಗಾಂಧಿ", "ಜವಾಹರಲಾಲ್ ನೆಹರು", "ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್", "ಸರ್ದಾರ್ ವಲ್ಲಭಭಾಯಿ ಪಟೇಲ್"],
+        answer: "C",
+        explanation: "ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್ ಅವರು ಸಂವಿಧಾನದ ಕರಡು ಸಮಿತಿಯ ಅಧ್ಯಕ್ಷರಾಗಿದ್ದರು."
+      },
+      {
+        subject: "Karnataka History",
+        topic: "Vijayanagara Empire",
+        difficulty: "Medium",
+        question: "ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯವನ್ನು ಸ್ಥಾಪಿಸಿದವರು ಯಾರು? (Who founded the Vijayanagara Empire in 1336?)",
+        options: ["ಕೃಷ್ಣದೇವರಾಯ", "ಹರಿಹರ ಮತ್ತು ಬುಕ್ಕರಾಯ", "ಪ್ರೌಢದೇವರಾಯ", "ಸಾಳುವ ನರಸಿಂಹ"],
+        answer: "B",
+        explanation: "ಹರಿಹರ ಮತ್ತು ಬುಕ್ಕರಾಯ ಸಹೋದರರು 1336 ರಲ್ಲಿ ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯವನ್ನು ಸ್ಥಾಪಿಸಿದರು."
+      },
+      {
+        subject: "ಕನ್ನಡ ವ್ಯಾಕರಣ",
+        topic: "ಸಮಾಸಗಳು",
+        difficulty: "Medium",
+        question: "'ಮುಕ್ಕಣ್ಣ' ಪದವು ಯಾವ ಸಮಾಸಕ್ಕೆ ಉದಾಹರಣೆಯಾಗಿದೆ?",
+        options: ["ತತ್ಪುರುಷ ಸಮಾಸ", "ಕರ್ಮಧಾರಯ ಸಮಾಸ", "ಬಹುವ್ರೀಹಿ ಸಮಾಸ", "ದ್ವಿಗು ಸಮಾಸ"],
+        answer: "C",
+        explanation: "ಮೂರು ಕಣ್ಣುಳ್ಳವನು ಯಾರೋ ಅವನು (ಶಿವ) — ಅನ್ಯಪದಾರ್ಥ ಪ್ರಧಾನವಾಗಿರುವುದರಿಂದ ಬಹುವ್ರೀಹಿ ಸಮಾಸ."
+      },
+      {
+        subject: "Geography",
+        topic: "Rivers of Karnataka",
+        difficulty: "Easy",
+        question: "ಕಾವೇರಿ ನದಿಯ ಉಗಮ ಸ್ಥಾನ ಯಾವುದು? (Where does the River Kaveri originate?)",
+        options: ["ನಂದಿ ಬೆಟ್ಟ", "ತಲಕಾವೇರಿ (ಕೊಡಗು)", "ಮುಳ್ಳಯ್ಯನಗಿರಿ", "ಆಗುಂಬೆ"],
+        answer: "B",
+        explanation: "ಕಾವೇರಿ ನದಿಯು ಕೊಡಗು ಜಿಲ್ಲೆಯ ಬ್ರಹ್ಮಗಿರಿ ಬೆಟ್ಟದ ತಲಕಾವೇರಿಯಲ್ಲಿ ಹುಟ್ಟುತ್ತದೆ."
+      }
+    ];
+
+    const LEGACY_LOCALSTORAGE_KEY = 'proomr_v2_store';
+    const IDB_NAME = 'ProOMR_IndexedDB';
+    const IDB_VERSION = 1;
+    const IDB_STORE = 'app_state';
+    const IDB_MAIN_KEY = 'proomr_v3_master_store';
+
+    let idbInstance = null;
+    let storageEngineType = 'IndexedDB';
+    let migrationStatusText = 'Native IndexedDB Active';
+    let manualStagedImageDataUrl = null;
+    let modalStagedImageDataUrl = null;
+
+    let appStore = {
+      tests: [],
+      attempts: [],
+      questionBank: []
+    };
+
+    // Question Bank Selection & Filter State
+    let selectedBankIds = new Set();
+    let bankBookmarkFilter = 'ALL'; // 'ALL' or 'BOOKMARKED'
+
+    // Active Exam Session State
+    let activeTestId = null;
+    let activeAttemptId = null;
+    let activeTestName = "General Competitive Mock Test 1";
+    let examMode = 'cbt';       // 'cbt' or 'omr'
+    let tutorMode = false;      // Instant answer feedback mode
+    let questions = [];
+    let currentQIndex = 0;
+    let positiveMarks = 4;
+    let negativeMarks = 1;
+    let optionCount = 4;
+    let proctorEnabled = false;
+    let configuredDurationSeconds = 900;
+    let activeSubjectFilter = 'ALL';
+    let activePaletteFilter = 'ALL'; // 'ALL', 'UNANSWERED', 'REVIEW', 'BOOKMARKED' (review mode: 'CORRECT', 'WRONG', 'SKIPPED')
+
+    let remainingSeconds = 0;
+    let mainTimerId = null;
+    let tabSwitches = 0;
+    let reviewMode = false; // Read-only post-submission question review
+
+    // Candidate Response Tracking
+    let userAnswers = [];       // ['A', null, 'C', ...]
+    let markedReview = [];      // [false, true, ...]
+    let bookmarkedFlags = [];   // [false, true, ...]
+    let visitedQuestions = [];  // [true, false, ...]
+    let timeSpentPerQ = [];     // [12, 45, ...]
+    let revealedTutorQ = [];    // [false, true, ...]
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (localStorage.getItem('proomr_dark_mode') === 'true') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('darkModeBtn').textContent = '☀️';
+      }
+      await initStorageEngine();
+      loadSampleQuestions('bilingual');
+      checkResumeBanner();
+      updateNavCounts();
+      updateHeaderQuotaBadge();
+      refreshSubjectFolderControls();
+      setupKeyboardShortcuts();
+    });
+
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('proomr_dark_mode', String(isDark));
+      document.getElementById('darkModeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    // =========================================================================
+    // 2. NATIVE INDEXEDDB STORAGE ENGINE
+    // =========================================================================
+    function openIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB not supported"));
+        if (idbInstance) return resolve(idbInstance);
+
+        const request = indexedDB.open(IDB_NAME, IDB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        request.onsuccess = (e) => {
+          idbInstance = e.target.result;
+          resolve(idbInstance);
+        };
+        request.onerror = (e) => reject(e.target.error || new Error("IndexedDB error"));
+      });
+    }
+
+    async function dbGet(key) {
+      const db = await openIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbSet(key, value) {
+      const db = await openIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const req = tx.objectStore(IDB_STORE).put(value, key);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbClear() {
+      const db = await openIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const req = tx.objectStore(IDB_STORE).clear();
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function initStorageEngine() {
+      try {
+        let storedData = await dbGet(IDB_MAIN_KEY);
+        const legacyRaw = localStorage.getItem(LEGACY_LOCALSTORAGE_KEY);
+
+        if (!storedData && legacyRaw) {
+          const parsedLegacy = JSON.parse(legacyRaw);
+          appStore.tests = Array.isArray(parsedLegacy.tests) ? parsedLegacy.tests : [];
+          appStore.attempts = Array.isArray(parsedLegacy.attempts) ? parsedLegacy.attempts : [];
+          appStore.questionBank = Array.isArray(parsedLegacy.questionBank) ? parsedLegacy.questionBank : [];
+          await dbSet(IDB_MAIN_KEY, appStore);
+          migrationStatusText = 'Migrated from localStorage to IndexedDB';
+        } else if (storedData) {
+          appStore.tests = Array.isArray(storedData.tests) ? storedData.tests : [];
+          appStore.attempts = Array.isArray(storedData.attempts) ? storedData.attempts : [];
+          appStore.questionBank = Array.isArray(storedData.questionBank) ? storedData.questionBank : [];
+        }
+
+        storageEngineType = 'IndexedDB';
+      } catch (err) {
+        storageEngineType = 'localStorage';
+        try {
+          const raw = localStorage.getItem(LEGACY_LOCALSTORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            appStore.tests = parsed.tests || [];
+            appStore.attempts = parsed.attempts || [];
+            appStore.questionBank = parsed.questionBank || [];
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function saveStoreToDisk() {
+      updateNavCounts();
+      try {
+        if (storageEngineType === 'IndexedDB') {
+          await dbSet(IDB_MAIN_KEY, appStore);
+        } else {
+          localStorage.setItem(LEGACY_LOCALSTORAGE_KEY, JSON.stringify(appStore));
+        }
+        updateHeaderQuotaBadge();
+      } catch (e) {
+        try {
+          localStorage.setItem(LEGACY_LOCALSTORAGE_KEY, JSON.stringify(appStore));
+        } catch (err) {}
+      }
+    }
+
+    async function updateHeaderQuotaBadge() {
+      const badge = document.getElementById('headerStorageBadge');
+      if (!badge) return;
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const est = await navigator.storage.estimate();
+          const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
+          badge.textContent = `⚡ ${usedMB} MB Used`;
+        } catch (e) {
+          badge.textContent = `⚡ ${storageEngineType}`;
+        }
+      }
+    }
+
+    function updateNavCounts() {
+      document.getElementById('navSavedCount').textContent = appStore.tests.length + appStore.attempts.length;
+      document.getElementById('navBankCount').textContent = appStore.questionBank.length;
+      const bmCount = appStore.questionBank.filter(q => q.bookmarked).length;
+      const setupBm = document.getElementById('setupBookmarkCount');
+      if (setupBm) setupBm.textContent = bmCount;
+    }
+
+    // =========================================================================
+    // 3. VIEW NAVIGATION, MODALS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function switchMainView(viewId) {
+      if (!document.getElementById('testScreen').classList.contains('hidden') && mainTimerId) {
+        pauseAndSaveExam(viewId);
+        return;
+      }
+
+      const views = ['setupScreen', 'savedManagerScreen', 'questionBankScreen', 'backupScreen', 'testScreen', 'keyEntryScreen', 'resultScreen'];
+      views.forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.toggle('hidden', v !== viewId);
+      });
+
+      document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+
+      if (viewId === 'savedManagerScreen') renderSavedManagerView();
+      if (viewId === 'questionBankScreen') renderQuestionBankView();
+      if (viewId === 'backupScreen') renderBackupStats();
+      updateNavCounts();
+      checkResumeBanner();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      if (type === 'success') t.style.background = '#15803d';
+      if (type === 'danger') t.style.background = '#b91c1c';
+      t.textContent = message;
+      container.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transition = '0.25s';
+        setTimeout(() => t.remove(), 250);
+      }, 2400);
+    }
+
+    function openModal(htmlContent) {
+      document.getElementById('modalContent').innerHTML = htmlContent;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (document.getElementById('testScreen').classList.contains('hidden')) return;
+        if (!document.getElementById('modalBackdrop').classList.contains('hidden')) return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target && e.target.tagName) || '')) return;
+        if (examMode !== 'cbt') return;
+
+        const key = e.key.toUpperCase();
+        if (key === 'ARROWLEFT') {
+          e.preventDefault();
+          navigateQuestion(-1);
+        } else if (key === 'ARROWRIGHT') {
+          e.preventDefault();
+          navigateQuestion(1);
+        } else if (key === 'B') {
+          e.preventDefault();
+          toggleBookmarkCurrentQuestion();
+        } else if (key === 'M') {
+          e.preventDefault();
+          toggleMarkForReview();
+        } else if (key === 'C') {
+          e.preventDefault();
+          clearCurrentResponse();
+        } else if (['A', 'B', 'C', 'D', 'E'].includes(key) && key !== 'B' && key !== 'C') {
+          // A, D, E direct
+        } else if (['1', '2', '3', '4', '5'].includes(key)) {
+          const idx = parseInt(key, 10) - 1;
+          const q = questions[currentQIndex];
+          if (q && idx < q.options.length) {
+            selectAnswer(currentQIndex, String.fromCharCode(65 + idx));
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. SETUP & MULTI-IMPORT QUESTION BUILDER
+    // =========================================================================
+    function switchSetupMode(mode) {
+      examMode = mode;
+      document.getElementById('tabCBT').classList.toggle('active', mode === 'cbt');
+      document.getElementById('tabOMR').classList.toggle('active', mode === 'omr');
+      document.getElementById('cbtSetupPanel').classList.toggle('hidden', mode !== 'cbt');
+      document.getElementById('omrSetupPanel').classList.toggle('hidden', mode !== 'omr');
+    }
+
+    function switchImportTab(tab) {
+      document.getElementById('subTabJSON').classList.toggle('active', tab === 'json');
+      document.getElementById('subTabManual').classList.toggle('active', tab === 'manual');
+      document.getElementById('subTabBulk').classList.toggle('active', tab === 'bulk');
+
+      document.getElementById('importPaneJSON').classList.toggle('hidden', tab !== 'json');
+      document.getElementById('importPaneManual').classList.toggle('hidden', tab !== 'manual');
+      document.getElementById('importPaneBulk').classList.toggle('hidden', tab !== 'bulk');
+    }
+
+    function setPositivePreset(val) { document.getElementById('cfgPositive').value = val; }
+    function setNegativePreset(val) { document.getElementById('cfgNegative').value = val; }
+
+    function loadSampleQuestions(type = 'english') {
+      const list = type === 'bilingual' ? BILINGUAL_KANNADA_QUESTIONS : SAMPLE_QUESTIONS;
+      document.getElementById('questionBankInput').value = JSON.stringify(list, null, 2);
+      document.getElementById('cfgTestName').value = type === 'bilingual'
+        ? "KAS / FDA Bilingual Mock Test (ಕನ್ನಡ + English)"
+        : "General Competitive Mock Test";
+      validateAndPreviewCurrentInput(false);
+    }
+
+    function loadRandomFromBankToBuilder(count = 10) {
+      if (appStore.questionBank.length === 0) {
+        showToast("Question Bank is empty. Add questions or choose the sample pack to load questions.", "info");
+        return;
+      }
+      const shuffled = [...appStore.questionBank].sort(() => Math.random() - 0.5).slice(0, count);
+      document.getElementById('questionBankInput').value = JSON.stringify(shuffled, null, 2);
+      document.getElementById('cfgTestName').value = `Quick Practice Set (${shuffled.length} Qs)`;
+      validateAndPreviewCurrentInput(true);
+      showToast(`Loaded ${shuffled.length} random questions from Question Bank!`, "success");
+    }
+
+    function appendManualQuestionToBuilder() {
+      const subject = document.getElementById('manSubject').value.trim() || 'General';
+      const topic = document.getElementById('manTopic').value.trim() || 'General';
+      const difficulty = document.getElementById('manDifficulty').value || 'Medium';
+      const questionText = document.getElementById('manQuestion').value.trim();
+      const optA = document.getElementById('manOptA').value.trim();
+      const optB = document.getElementById('manOptB').value.trim();
+      const optC = document.getElementById('manOptC').value.trim();
+      const optD = document.getElementById('manOptD').value.trim();
+      const answer = document.getElementById('manAnswer').value;
+      const explanation = document.getElementById('manExplanation').value.trim() || 'No explanation provided.';
+
+      if (!questionText || !optA || !optB) {
+        showToast("Please enter Question text and at least Option A and Option B.", "danger");
+        return;
+      }
+
+      const options = [optA, optB, optC, optD].filter(Boolean);
+      let currentList = [];
+      try {
+        currentList = JSON.parse(document.getElementById('questionBankInput').value || '[]');
+        if (!Array.isArray(currentList)) currentList = [];
+      } catch (e) { currentList = []; }
+
+      currentList.push({
+        subject, topic, difficulty, question: questionText, options, answer, explanation,
+        ...(manualStagedImageDataUrl ? { image: manualStagedImageDataUrl } : {})
+      });
+      document.getElementById('questionBankInput').value = JSON.stringify(currentList, null, 2);
+      clearManualEntryForm();
+      validateAndPreviewCurrentInput(true);
+      showToast(`Added Question #${currentList.length} to exam!`, "success");
+    }
+
+    function clearManualEntryForm() {
+      document.getElementById('manQuestion').value = '';
+      document.getElementById('manOptA').value = '';
+      document.getElementById('manOptB').value = '';
+      document.getElementById('manOptC').value = '';
+      document.getElementById('manOptD').value = '';
+      document.getElementById('manExplanation').value = '';
+      clearManualImagePreview();
+    }
+
+    function compressImageFileToDataURL(file, maxWidth = 900, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => reject(new Error("Invalid image"));
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleManualImageUpload(inputEl) {
+      if (!inputEl.files || !inputEl.files[0]) return;
+      try {
+        const dataUrl = await compressImageFileToDataURL(inputEl.files[0]);
+        manualStagedImageDataUrl = dataUrl;
+        document.getElementById('manImageStatus').textContent = 'Image attached';
+        document.getElementById('manImagePreview').src = dataUrl;
+        document.getElementById('manImagePreviewWrap').classList.remove('hidden');
+      } catch (e) { showToast("Could not process image.", "danger"); }
+    }
+
+    function clearManualImagePreview() {
+      manualStagedImageDataUrl = null;
+      const inp = document.getElementById('manImageInput');
+      if (inp) inp.value = '';
+      document.getElementById('manImageStatus').textContent = 'No image';
+      document.getElementById('manImagePreviewWrap').classList.add('hidden');
+    }
+
+    function loadBulkSampleTemplate(format) {
+      if (format === 'block') {
+        document.getElementById('bulkPasteInput').value =
+`Q: ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು? (Which is the capital of Karnataka?)
+Subject: Karnataka GK
+Topic: Geography
+Difficulty: Easy
+A) ಮೈಸೂರು (Mysuru)
+B) ಬೆಂಗಳೂರು (Bengaluru)
+C) ಹುಬ್ಬಳ್ಳಿ (Hubballi)
+D) ಮಂಗಳೂರು (Mangaluru)
+Ans: B
+Exp: Bengaluru is the administrative and financial capital of Karnataka.
+
+Q: Who is known as the Father of the Indian Constitution?
+Subject: Indian Polity
+Topic: Constitution
+Difficulty: Easy
+A) Mahatma Gandhi
+B) Jawaharlal Nehru
+C) Dr. B. R. Ambedkar
+D) Sardar Vallabhbhai Patel
+Ans: C
+Exp: Dr. B. R. Ambedkar chaired the Drafting Committee of the Constituent Assembly.`;
+      } else {
+        document.getElementById('bulkPasteInput').value =
+`Science | Physics | Easy | Which planet is known as the Red Planet? | Venus | Mars | Jupiter | Saturn | B | Mars appears red due to iron oxide.
+ಕನ್ನಡ ಸಾಹಿತ್ಯ | ಕವಿಗಳು | Medium | 'ಪಂಪ ಭಾರತ' ಕೃತಿಯ ಇನ್ನೊಂದು ಹೆಸರೇನು? | ವಿಕ್ರಮಾರ್ಜುನ ವಿಜಯ | ಗದಾಯುದ್ಧ | ಆದಿಪುರಾಣ | ಶಾಂತಿಪುರಾಣ | A | ಆದಿಕವಿ ಪಂಪನ ಲೌಕಿಕ ಕಾವ್ಯ ವಿಕ್ರಮಾರ್ಜುನ ವಿಜಯ.`;
+      }
+    }
+
+    function parseBulkText(rawText) {
+      const errors = [];
+      const parsedQuestions = [];
+      const trimmed = rawText.trim();
+      if (!trimmed) return { parsedQuestions, errors: ["Paste box is empty."] };
+
+      const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const looksLikePipeOrTab = lines.every(l => l.includes('|') || l.split('\t').length >= 7);
+
+      if (looksLikePipeOrTab) {
+        lines.forEach((line, idx) => {
+          const parts = (line.includes('|') ? line.split('|') : line.split('\t')).map(s => s.trim());
+          if (parts.length < 7) {
+            errors.push(`Line ${idx + 1}: Expected at least 7 columns.`);
+            return;
+          }
+          const [subject, topic, difficulty, question, optA, optB, optC, optD, ansRaw, explanation] = parts;
+          if (question.toLowerCase() === 'question' && idx === 0) return; // Skip header row
+          const options = [optA, optB, optC, optD].filter(Boolean);
+          const answer = (ansRaw || 'A').toUpperCase().replace(/[^A-E]/g, '')[0] || 'A';
+          parsedQuestions.push({
+            subject: subject || 'General',
+            topic: topic || 'General',
+            difficulty: ['Easy', 'Medium', 'Hard'].includes(difficulty) ? difficulty : 'Medium',
+            question,
+            options,
+            answer,
+            explanation: explanation || ''
+          });
+        });
+        return { parsedQuestions, errors };
+      }
+
+      const blocks = trimmed.split(/\n\s*\n|(?=\n^(?:Q\d*[:.)]|Question\s*\d*[:.)]))/im).map(b => b.trim()).filter(Boolean);
+      blocks.forEach((block, bIdx) => {
+        const bLines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let subject = 'General', topic = 'General', difficulty = 'Medium', question = '', answer = '', explanation = '';
+        const options = [];
+
+        bLines.forEach(line => {
+          if (/^subject\s*[:=-]/i.test(line)) subject = line.replace(/^subject\s*[:=-]\s*/i, '').trim();
+          else if (/^topic\s*[:=-]/i.test(line)) topic = line.replace(/^topic\s*[:=-]\s*/i, '').trim();
+          else if (/^difficulty\s*[:=-]/i.test(line)) {
+            const d = line.replace(/^difficulty\s*[:=-]\s*/i, '').trim();
+            difficulty = ['Easy', 'Medium', 'Hard'].includes(d) ? d : 'Medium';
+          } else if (/^(?:Q\d*|Question\s*\d*|ಪ್ರಶ್ನೆ\s*\d*)\s*[:.)]/i.test(line)) {
+            question = line.replace(/^(?:Q\d*|Question\s*\d*|ಪ್ರಶ್ನೆ\s*\d*)\s*[:.)]\s*/i, '').trim();
+          } else if (/^[A-E][).:-]\s+/i.test(line)) {
+            options.push(line.replace(/^[A-E][).:-]\s+/i, '').trim());
+          } else if (/^(?:Ans|Answer|ಉತ್ತರ)\s*[:=-]/i.test(line)) {
+            answer = line.replace(/^(?:Ans|Answer|ಉತ್ತರ)\s*[:=-]\s*/i, '').trim().toUpperCase().replace(/[^A-E]/g, '')[0] || '';
+          } else if (/^(?:Exp|Explanation|ವಿವರಣೆ)\s*[:=-]/i.test(line)) {
+            explanation = line.replace(/^(?:Exp|Explanation|ವಿವರಣೆ)\s*[:=-]\s*/i, '').trim();
+          } else if (!question && options.length === 0) question = line;
+          else if (question && options.length === 0) question += '\n' + line;
+        });
+
+        if (!question || options.length < 2 || !answer) {
+          errors.push(`Question Block #${bIdx + 1}: Needs question text, at least 2 options, and 'Ans:'.`);
+          return;
+        }
+        parsedQuestions.push({ subject, topic, difficulty, question, options, answer, explanation });
+      });
+
+      return { parsedQuestions, errors };
+    }
+
+    function convertBulkPasteToJSON() {
+      const raw = document.getElementById('bulkPasteInput').value;
+      const { parsedQuestions, errors } = parseBulkText(raw);
+      if (parsedQuestions.length === 0) {
+        const outBox = document.getElementById('importValidationOutput');
+        outBox.classList.remove('hidden');
+        outBox.className = 'validation-box error';
+        outBox.innerHTML = `<strong>❌ Could not parse text:</strong> ${errors.join(' ')}`;
+        return;
+      }
+      document.getElementById('questionBankInput').value = JSON.stringify(parsedQuestions, null, 2);
+      validateAndPreviewCurrentInput(true, errors);
+      showToast(`Loaded ${parsedQuestions.length} question(s)!`, "success");
+    }
+
+    function validateAndPreviewCurrentInput(showPreviewTable = true, extraWarnings = []) {
+      const outBox = document.getElementById('importValidationOutput');
+      const previewContainer = document.getElementById('importPreviewContainer');
+      const tbody = document.getElementById('importPreviewTableBody');
+      const raw = document.getElementById('questionBankInput').value.trim();
+
+      const errors = [...extraWarnings];
+      let validList = [];
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          errors.push("No questions loaded yet.");
+        } else {
+          parsed.forEach((q, idx) => {
+            const qText = (q.question || '').trim();
+            const opts = Array.isArray(q.options) ? q.options.map(o => String(o).trim()).filter(Boolean) : [];
+            const ans = String(q.answer || 'A').toUpperCase().trim();
+            const ansIndex = ans.charCodeAt(0) - 65;
+
+            if (!qText) errors.push(`Q#${idx + 1}: Missing question text.`);
+            if (opts.length < 2) errors.push(`Q#${idx + 1}: Needs at least 2 options.`);
+
+            validList.push({
+              id: q.id || uid('q'),
+              subject: (q.subject || 'General').trim(),
+              topic: (q.topic || 'General').trim(),
+              difficulty: ['Easy', 'Medium', 'Hard'].includes(q.difficulty) ? q.difficulty : 'Medium',
+              question: qText || `Question ${idx + 1}`,
+              options: opts.length >= 2 ? opts : ["Option A", "Option B", "Option C", "Option D"],
+              answer: (ansIndex >= 0 && ansIndex < (opts.length || 4)) ? ans : 'A',
+              explanation: (q.explanation || '').trim(),
+              bookmarked: Boolean(q.bookmarked),
+              image: q.image || null
+            });
+          });
+        }
+      } catch (e) {
+        errors.push(`Invalid JSON format.`);
+      }
+
+      document.getElementById('builderQCountBadge').textContent = validList.length;
+      outBox.classList.remove('hidden');
+
+      if (errors.length > 0) {
+        outBox.className = 'validation-box error';
+        outBox.innerHTML = `<strong>⚠️ Check Input:</strong> ${errors.join(' | ')}`;
+      } else {
+        outBox.className = 'validation-box success';
+        outBox.innerHTML = `<strong>✅ ${validList.length} Questions Ready</strong> for CBT Exam.`;
+      }
+
+      if (showPreviewTable && validList.length > 0) {
+        previewContainer.classList.remove('hidden');
+        document.getElementById('previewCountLabel').textContent = validList.length;
+        tbody.innerHTML = '';
+        validList.forEach((q, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>Q${i + 1}</strong></td>
+            <td>${escapeHtml(q.subject)}</td>
+            <td>${escapeHtml(q.question.slice(0, 85))}${q.question.length > 85 ? '...' : ''}</td>
+            <td><strong style="color:var(--success)">${q.answer}</strong></td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="removeQuestionFromPreview(${i})">✕</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      return { isValid: errors.length === 0 && validList.length > 0, validList, errors };
+    }
+
+    function removeQuestionFromPreview(index) {
+      try {
+        const list = JSON.parse(document.getElementById('questionBankInput').value);
+        list.splice(index, 1);
+        document.getElementById('questionBankInput').value = JSON.stringify(list, null, 2);
+        validateAndPreviewCurrentInput(true);
+      } catch (e) {}
+    }
+
+    function syncQuestionsToMasterBank(qList) {
+      let addedCount = 0;
+      qList.forEach(q => {
+        const existing = appStore.questionBank.find(
+          b => b.question.trim().toLowerCase() === q.question.trim().toLowerCase()
+        );
+        if (!existing) {
+          appStore.questionBank.push({
+            id: q.id || uid('qb'),
+            subject: q.subject || 'General',
+            topic: q.topic || 'General',
+            difficulty: q.difficulty || 'Medium',
+            question: q.question,
+            options: [...q.options],
+            answer: q.answer,
+            explanation: q.explanation || '',
+            bookmarked: Boolean(q.bookmarked),
+            image: q.image || null
+          });
+          addedCount++;
+        } else if (q.bookmarked) {
+          existing.bookmarked = true;
+        }
+      });
+      saveStoreToDisk();
+      return addedCount;
+    }
+
+    function saveCurrentTestConfig(mode) {
+      const testName = document.getElementById('cfgTestName').value.trim() || `Saved ${mode.toUpperCase()} Exam`;
+      const subjectFolder = document.getElementById('cfgSubjectFolder').value.trim();
+      const mins = Math.max(1, Number(document.getElementById('cfgTime').value) || 15);
+      const pos = Math.max(0.25, Number(document.getElementById('cfgPositive').value) || 4);
+      const neg = Math.max(0, Number(document.getElementById('cfgNegative').value) || 0);
+      const proctor = document.getElementById('cfgProctor').value === 'true';
+      const isTutor = document.getElementById('cfgTutorMode').value === 'true';
+
+      let testQuestions = [];
+      let optCnt = 4;
+
+      if (mode === 'cbt') {
+        const { isValid, validList } = validateAndPreviewCurrentInput(false);
+        if (!isValid) {
+          showToast("Please load valid questions before starting or saving.", "danger");
+          return null;
+        }
+        testQuestions = validList;
+        optCnt = Math.max(...testQuestions.map(q => q.options.length));
+        if (document.getElementById('cfgAutoSaveToBank').value === 'true') {
+          syncQuestionsToMasterBank(testQuestions);
+        }
+      } else {
+        const count = Math.max(1, Number(document.getElementById('cfgTotalQ').value) || 30);
+        optCnt = Math.min(6, Math.max(2, Number(document.getElementById('cfgOptCount').value) || 4));
+        const preKey = document.getElementById('cfgPreKey').value.toUpperCase().replace(/[^A-F]/g, '');
+        testQuestions = Array.from({ length: count }, (_, idx) => ({
+          id: uid('omr'),
+          subject: "OMR Section",
+          topic: "Blank OMR",
+          difficulty: "Medium",
+          question: `OMR Question #${idx + 1}`,
+          options: Array.from({ length: optCnt }, (__, o) => `Option ${String.fromCharCode(65 + o)}`),
+          answer: preKey[idx] || null,
+          explanation: "Blank OMR Sheet Question",
+          bookmarked: false
+        }));
+      }
+
+      const newTestRecord = {
+        id: uid('test'),
+        name: testName,
+        subjectFolder,
+        mode,
+        tutorMode: isTutor,
+        timeLimitMins: mins,
+        positiveMarks: pos,
+        negativeMarks: neg,
+        proctorEnabled: proctor,
+        optionCount: optCnt,
+        questions: testQuestions,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      appStore.tests.unshift(newTestRecord);
+      saveStoreToDisk();
+      return newTestRecord;
+    }
+
+    // =========================================================================
+    // 5. ACTIVE TEST ENGINE (CLEAN CBT WITHOUT REDUNDANT OMR + LIVE BOOKMARKING)
+    // =========================================================================
+    function startExam(mode, existingTestRecord = null) {
+      reviewMode = false;
+      let testRecord = existingTestRecord || saveCurrentTestConfig(mode);
+      if (!testRecord) return;
+
+      activeTestId = testRecord.id;
+      activeTestName = testRecord.name;
+      examMode = testRecord.mode;
+      tutorMode = Boolean(testRecord.tutorMode ?? (document.getElementById('cfgTutorMode').value === 'true'));
+      positiveMarks = Number(testRecord.positiveMarks) || 4;
+      negativeMarks = Number(testRecord.negativeMarks) || 0;
+      proctorEnabled = Boolean(testRecord.proctorEnabled);
+      optionCount = Number(testRecord.optionCount) || 4;
+      questions = JSON.parse(JSON.stringify(testRecord.questions));
+
+      configuredDurationSeconds = (Number(testRecord.timeLimitMins) || 15) * 60;
+      remainingSeconds = configuredDurationSeconds;
+      currentQIndex = 0;
+      tabSwitches = 0;
+      activeSubjectFilter = 'ALL';
+      activePaletteFilter = 'ALL';
+
+      userAnswers = new Array(questions.length).fill(null);
+      markedReview = new Array(questions.length).fill(false);
+      // Sync initial bookmark flags with Question Bank
+      bookmarkedFlags = questions.map(q => {
+        const bankMatch = appStore.questionBank.find(
+          b => b.question.trim().toLowerCase() === (q.question || '').trim().toLowerCase()
+        );
+        return Boolean(q.bookmarked || (bankMatch && bankMatch.bookmarked));
+      });
+      visitedQuestions = new Array(questions.length).fill(false);
+      if (questions.length > 0) visitedQuestions[0] = true;
+      timeSpentPerQ = new Array(questions.length).fill(0);
+      revealedTutorQ = new Array(questions.length).fill(false);
+
+      const newAttempt = {
+        id: uid('att'),
+        testId: activeTestId,
+        testName: activeTestName,
+        subjectFolder: (testRecord && testRecord.subjectFolder) || '',
+        mode: examMode,
+        tutorMode,
+        status: 'in_progress',
+        startedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        positiveMarks,
+        negativeMarks,
+        proctorEnabled,
+        optionCount,
+        configuredDurationSeconds,
+        remainingSeconds,
+        currentQIndex,
+        tabSwitches,
+        questions,
+        userAnswers,
+        markedReview,
+        bookmarkedFlags,
+        visitedQuestions,
+        timeSpentPerQ
+      };
+
+      activeAttemptId = newAttempt.id;
+      appStore.attempts.unshift(newAttempt);
+      saveStoreToDisk();
+
+      mountActiveExamUI();
+    }
+
+    function mountActiveExamUI() {
+      ['setupScreen', 'savedManagerScreen', 'questionBankScreen', 'backupScreen', 'keyEntryScreen', 'resultScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('resumeBanner').classList.add('hidden');
+      document.getElementById('testScreen').classList.remove('hidden');
+
+      document.getElementById('activeTestTitleBadge').textContent = activeTestName;
+      document.getElementById('modeBadge').textContent = examMode === 'cbt'
+        ? (tutorMode ? 'CBT Tutor Mode' : 'CBT Exam')
+        : 'Blank OMR Mode';
+      document.getElementById('proctorBadge').classList.toggle('hidden', !proctorEnabled);
+
+      // CRITICAL REQUIREMENT:
+      // In CBT mode: Show Left Question Pane + Right Palette ONLY (Hide #blankOmrSheetSection).
+      // In Blank OMR mode: Hide Left Question Pane + Hide CBT Palette, Show full-width #blankOmrSheetSection.
+      const isOMR = examMode === 'omr';
+      document.getElementById('questionPane').classList.toggle('hidden', isOMR);
+      document.getElementById('cbtPaletteSection').classList.toggle('hidden', isOMR);
+      document.getElementById('blankOmrSheetSection').classList.toggle('hidden', !isOMR);
+      document.getElementById('examWorkspace').classList.toggle('omr-only', isOMR);
+
+      document.getElementById('qMarksBadge').textContent = `+${positiveMarks} / -${negativeMarks}`;
+
+      if (proctorEnabled && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      if (isOMR) {
+        buildOMRSheet();
+      } else {
+        renderSubjectFilterPills();
+        applyPaletteChrome();
+        buildQuestionPalette();
+        renderCurrentQuestion();
+      }
+
+      highlightOMRStates();
+      updateHeaderBadges();
+      startMainTimer();
+    }
+
+    // ---------- BOOKMARK QUESTION DURING ACTIVE TEST ----------
+    function toggleBookmarkCurrentQuestion(targetIdx = currentQIndex) {
+      if (targetIdx < 0 || targetIdx >= questions.length || !questions[targetIdx]) return;
+
+      bookmarkedFlags[targetIdx] = !Boolean(bookmarkedFlags[targetIdx]);
+      const isNowBookmarked = bookmarkedFlags[targetIdx];
+      const q = questions[targetIdx];
+      q.bookmarked = isNowBookmarked;
+
+      // Keep the master bank and the attempt record in sync. This also runs
+      // after an exam is completed, when autoSaveActiveAttempt() intentionally
+      // ignores the completed attempt.
+      if (examMode === 'cbt') {
+        const questionKey = (q.question || '').trim().toLowerCase();
+        const existing = appStore.questionBank.find(
+          b => (b.question || '').trim().toLowerCase() === questionKey
+        );
+        if (existing) {
+          existing.bookmarked = isNowBookmarked;
+        } else if (isNowBookmarked) {
+          appStore.questionBank.unshift({
+            id: uid('qb'),
+            subject: q.subject || 'General',
+            topic: q.topic || 'General',
+            difficulty: q.difficulty || 'Medium',
+            question: q.question,
+            options: [...(q.options || [])],
+            answer: q.answer,
+            explanation: q.explanation || '',
+            bookmarked: true,
+            image: q.image || null
+          });
+        }
+      }
+
+      const att = appStore.attempts.find(a => a.id === activeAttemptId);
+      if (att) {
+        att.bookmarkedFlags = [...bookmarkedFlags];
+        att.questions = JSON.parse(JSON.stringify(questions));
+        att.updatedAt = new Date().toISOString();
+      }
+
+      if (examMode === 'cbt') renderCurrentQuestion();
+      highlightOMRStates();
+      updateHeaderBadges();
+
+      // Save regardless of attempt status: post-exam review bookmarks must
+      // survive closing and reopening the application.
+      if (att && att.status === 'in_progress') autoSaveActiveAttempt();
+      else saveStoreToDisk();
+
+      showToast(isNowBookmarked ? "⭐ Question Bookmarked & saved!" : "Removed Bookmark", isNowBookmarked ? "success" : "info");
+    }
+
+    function setPaletteFilter(filterType) {
+      activePaletteFilter = filterType;
+      document.querySelectorAll('#paletteFilterBar .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pfilter === filterType);
+      });
+      highlightOMRStates();
+    }
+
+    // Swaps palette filter pills + legend between live-exam and post-exam review versions
+    function applyPaletteChrome() {
+      const bar = document.getElementById('paletteFilterBar');
+      const legend = document.getElementById('paletteLegend');
+      if (!bar || !legend) return;
+      if (reviewMode) {
+        const n = { CORRECT: 0, WRONG: 0, SKIPPED: 0 };
+        questions.forEach((q, i) => {
+          if (userAnswers[i] === null) n.SKIPPED++;
+          else if (userAnswers[i] === q.answer) n.CORRECT++;
+          else n.WRONG++;
+        });
+        bar.innerHTML = `
+          <button type="button" class="pill-btn active" data-pfilter="ALL" onclick="setPaletteFilter('ALL')">All (${questions.length})</button>
+          <button type="button" class="pill-btn" data-pfilter="CORRECT" onclick="setPaletteFilter('CORRECT')">✅ Correct (${n.CORRECT})</button>
+          <button type="button" class="pill-btn" data-pfilter="WRONG" onclick="setPaletteFilter('WRONG')">❌ Incorrect (${n.WRONG})</button>
+          <button type="button" class="pill-btn" data-pfilter="SKIPPED" onclick="setPaletteFilter('SKIPPED')">⏭️ Unanswered (${n.SKIPPED})</button>
+          <button type="button" class="pill-btn" data-pfilter="BOOKMARKED" onclick="setPaletteFilter('BOOKMARKED')">⭐</button>`;
+        legend.innerHTML = `
+          <div class="legend-item"><span class="dot" style="background:var(--success)"></span> Correct</div>
+          <div class="legend-item"><span class="dot" style="background:var(--danger)"></span> Incorrect</div>
+          <div class="legend-item"><span class="dot" style="background:var(--card-subtle); border:1px dashed var(--muted)"></span> Unanswered</div>`;
+      } else {
+        bar.innerHTML = `
+          <button type="button" class="pill-btn active" data-pfilter="ALL" onclick="setPaletteFilter('ALL')">All</button>
+          <button type="button" class="pill-btn" data-pfilter="UNANSWERED" onclick="setPaletteFilter('UNANSWERED')">Unanswered</button>
+          <button type="button" class="pill-btn" data-pfilter="REVIEW" onclick="setPaletteFilter('REVIEW')">Review</button>
+          <button type="button" class="pill-btn" data-pfilter="BOOKMARKED" onclick="setPaletteFilter('BOOKMARKED')">⭐</button>`;
+        legend.innerHTML = `
+          <div class="legend-item"><span class="dot" style="background:var(--success)"></span> Answered</div>
+          <div class="legend-item"><span class="dot" style="background:var(--danger-bg); border:1px solid var(--danger)"></span> Unanswered</div>
+          <div class="legend-item"><span class="dot" style="background:var(--purple)"></span> Review</div>
+          <div class="legend-item"><span class="dot" style="background:var(--card-subtle); border:1px solid var(--border)"></span> Not Visited</div>`;
+      }
+      activePaletteFilter = 'ALL';
+    }
+
+    function buildQuestionPalette() {
+      const grid = document.getElementById('questionPaletteGrid');
+      grid.innerHTML = '';
+      questions.forEach((_, qIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `pal-btn-${qIdx}`;
+        btn.className = 'pal-btn st-not-visited';
+        btn.onclick = () => {
+          currentQIndex = qIdx;
+          visitedQuestions[qIdx] = true;
+          renderCurrentQuestion();
+          highlightOMRStates();
+          autoSaveActiveAttempt();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function buildOMRSheet() {
+      const container = document.getElementById('omrSheetList');
+      container.innerHTML = '';
+
+      questions.forEach((q, qIdx) => {
+        const row = document.createElement('div');
+        row.id = `omr-row-${qIdx}`;
+        row.className = 'omr-row';
+
+        const qNum = document.createElement('div');
+        qNum.className = 'omr-qnum';
+        qNum.innerHTML = `
+          <span style="cursor:pointer;" onclick="toggleBookmarkCurrentQuestion(${qIdx})" id="omr-star-${qIdx}" title="Bookmark Question">☆</span>
+          <span>Q${qIdx + 1}</span>
+        `;
+
+        const bubblesWrap = document.createElement('div');
+        bubblesWrap.className = 'omr-bubbles';
+
+        for (let oIdx = 0; oIdx < optionCount; oIdx++) {
+          const letter = String.fromCharCode(65 + oIdx);
+          const b = document.createElement('div');
+          b.className = 'bubble';
+          b.id = `bubble-${qIdx}-${letter}`;
+          b.textContent = letter;
+          b.onclick = () => selectAnswer(qIdx, letter);
+          bubblesWrap.appendChild(b);
+        }
+
+        row.appendChild(qNum);
+        row.appendChild(bubblesWrap);
+        container.appendChild(row);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      if (examMode !== 'cbt' || !questions[currentQIndex]) return;
+      const q = questions[currentQIndex];
+      visitedQuestions[currentQIndex] = true;
+
+      document.getElementById('qSubjectBadge').textContent = `${q.subject || 'General'} • ${q.topic || 'General'}`;
+      const diffBadge = document.getElementById('qDiffBadge');
+      diffBadge.textContent = q.difficulty || 'Medium';
+      diffBadge.className = `badge ${q.difficulty === 'Hard' ? 'badge-danger' : q.difficulty === 'Easy' ? 'badge-green' : 'badge-warn'}`;
+
+      document.getElementById('qNumberTitle').textContent = `Q${currentQIndex + 1} of ${questions.length}`;
+      document.getElementById('qTimeSpent').textContent = `${timeSpentPerQ[currentQIndex] || 0}s`;
+      document.getElementById('qTextDisplay').textContent = q.question;
+
+      // Update Bookmark Button UI
+      const bmBtn = document.getElementById('activeBookmarkBtn');
+      const isBm = Boolean(bookmarkedFlags[currentQIndex]);
+      bmBtn.className = `bookmark-btn ${isBm ? 'active' : ''}`;
+      bmBtn.innerHTML = isBm ? '⭐ Bookmarked' : '☆ Bookmark';
+
+      // Question Diagram
+      const imgBox = document.getElementById('qImageDisplayBox');
+      const imgEl = document.getElementById('qImageElement');
+      if (q.image) {
+        imgEl.src = q.image;
+        imgBox.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        imgBox.classList.add('hidden');
+      }
+
+      const showTutor = reviewMode || (tutorMode && (userAnswers[currentQIndex] !== null || revealedTutorQ[currentQIndex]));
+      const optContainer = document.getElementById('qOptionsContainer');
+      optContainer.innerHTML = '';
+
+      q.options.forEach((optText, oIdx) => {
+        const letter = String.fromCharCode(65 + oIdx);
+        const isSelected = userAnswers[currentQIndex] === letter;
+        let extraClass = isSelected ? 'selected' : '';
+        if (showTutor || revealedTutorQ[currentQIndex]) {
+          if (letter === q.answer) extraClass = 'tutor-correct';
+          else if (isSelected && letter !== q.answer) extraClass = 'tutor-wrong';
+        }
+
+        const card = document.createElement('div');
+        card.className = `mcq-option ${extraClass}`;
+        card.onclick = () => { if (!reviewMode) selectAnswer(currentQIndex, letter); };
+
+        card.innerHTML = `
+          <div class="opt-circle">${letter}</div>
+          <div style="flex:1;">${escapeHtml(optText)}</div>
+        `;
+        optContainer.appendChild(card);
+      });
+
+      const tutorBox = document.getElementById('tutorFeedbackBox');
+      if (showTutor || revealedTutorQ[currentQIndex]) {
+        tutorBox.classList.remove('hidden');
+        const isCorrect = userAnswers[currentQIndex] === q.answer;
+        tutorBox.className = `validation-box ${isCorrect ? 'success' : 'error'}`;
+        tutorBox.innerHTML = `
+          <strong>${reviewMode ? (userAnswers[currentQIndex] == null ? `⏭️ Skipped — Correct Option: ${q.answer}` : isCorrect ? '✅ Your answer is correct' : `❌ Your answer: ${userAnswers[currentQIndex]} · Correct: ${q.answer}`) : (isCorrect ? '✅ Correct!' : `💡 Correct Option: ${q.answer}`)}</strong>
+          ${q.explanation ? `<div style="margin-top:4px;">${escapeHtml(q.explanation)}</div>` : ''}
+        `;
+      } else {
+        tutorBox.classList.add('hidden');
+      }
+
+      if (reviewMode) {
+        document.getElementById('activeBookmarkBtn')?.classList.add('hidden');
+        document.querySelectorAll('#questionPane .btn-purple, #questionPane button[onclick="clearCurrentResponse()"], #checkAnswerBtn, .test-header button[onclick="pauseAndSaveExam()"], .test-header button[onclick="openSubmitConfirmationModal()"]').forEach(el => el.classList.add('hidden'));
+        document.getElementById('timerDisplay')?.classList.add('hidden');
+        document.getElementById('reviewModeBanner')?.classList.remove('hidden');
+        document.querySelector('#cbtPaletteSection button[onclick="openSubmitConfirmationModal()"]')?.classList.add('hidden');
+      } else {
+        document.getElementById('activeBookmarkBtn')?.classList.remove('hidden');
+        document.querySelectorAll('#questionPane .btn-purple, #questionPane button[onclick="clearCurrentResponse()"], #checkAnswerBtn, .test-header button[onclick="pauseAndSaveExam()"], .test-header button[onclick="openSubmitConfirmationModal()"]').forEach(el => el.classList.remove('hidden'));
+        document.getElementById('timerDisplay')?.classList.remove('hidden');
+        document.getElementById('reviewModeBanner')?.classList.add('hidden');
+        document.querySelector('#cbtPaletteSection button[onclick="openSubmitConfirmationModal()"]')?.classList.remove('hidden');
+      }
+      highlightOMRStates();
+    }
+
+    function revealTutorAnswerForCurrent() {
+      revealedTutorQ[currentQIndex] = !revealedTutorQ[currentQIndex];
+      renderCurrentQuestion();
+    }
+
+    function selectAnswer(qIdx, letter) {
+      if (reviewMode) return;
+      userAnswers[qIdx] = (userAnswers[qIdx] === letter) ? null : letter;
+      currentQIndex = qIdx;
+      visitedQuestions[qIdx] = true;
+      if (examMode === 'cbt') renderCurrentQuestion();
+      highlightOMRStates();
+      updateHeaderBadges();
+      autoSaveActiveAttempt();
+    }
+
+    function clearCurrentResponse() {
+      userAnswers[currentQIndex] = null;
+      revealedTutorQ[currentQIndex] = false;
+      renderCurrentQuestion();
+      highlightOMRStates();
+      updateHeaderBadges();
+      autoSaveActiveAttempt();
+    }
+
+    function toggleMarkForReview() {
+      markedReview[currentQIndex] = !markedReview[currentQIndex];
+      highlightOMRStates();
+      updateHeaderBadges();
+      autoSaveActiveAttempt();
+    }
+
+    function navigateQuestion(step) {
+      const next = currentQIndex + step;
+      if (next >= 0 && next < questions.length) {
+        currentQIndex = next;
+        visitedQuestions[currentQIndex] = true;
+        renderCurrentQuestion();
+        autoSaveActiveAttempt();
+      }
+    }
+
+    function highlightOMRStates() {
+      questions.forEach((q, qIdx) => {
+        const isAns = userAnswers[qIdx] !== null;
+        const isRev = Boolean(markedReview[qIdx]);
+        const isBm = Boolean(bookmarkedFlags[qIdx]);
+        const isVis = Boolean(visitedQuestions[qIdx]);
+
+        // Blank OMR Sheet rows (when in OMR mode)
+        const row = document.getElementById(`omr-row-${qIdx}`);
+        if (row) {
+          row.classList.toggle('marked-review', isRev);
+          row.classList.toggle('bookmarked-row', isBm);
+          const starEl = document.getElementById(`omr-star-${qIdx}`);
+          if (starEl) starEl.textContent = isBm ? '⭐' : '☆';
+
+          for (let oIdx = 0; oIdx < optionCount; oIdx++) {
+            const letter = String.fromCharCode(65 + oIdx);
+            const b = document.getElementById(`bubble-${qIdx}-${letter}`);
+            if (b) b.classList.toggle('selected', userAnswers[qIdx] === letter);
+          }
+        }
+
+        // CBT Palette Button
+        const palBtn = document.getElementById(`pal-btn-${qIdx}`);
+        if (palBtn) {
+          let stClass = 'st-not-visited';
+          let reviewState = null;
+          if (reviewMode) {
+            reviewState = !isAns ? 'SKIPPED' : (userAnswers[qIdx] === q.answer ? 'CORRECT' : 'WRONG');
+            stClass = reviewState === 'CORRECT' ? 'rv-correct' : reviewState === 'WRONG' ? 'rv-wrong' : 'rv-skipped';
+          } else if (isAns && isRev) stClass = 'st-ans-review';
+          else if (isRev) stClass = 'st-review';
+          else if (isAns) stClass = 'st-answered';
+          else if (isVis) stClass = 'st-not-answered';
+
+          // Apply Palette Filter visibility
+          let visible = true;
+          if (activePaletteFilter === 'UNANSWERED' && isAns) visible = false;
+          if (activePaletteFilter === 'REVIEW' && !isRev) visible = false;
+          if (activePaletteFilter === 'BOOKMARKED' && !isBm) visible = false;
+          if (reviewMode && ['CORRECT', 'WRONG', 'SKIPPED'].includes(activePaletteFilter) && reviewState !== activePaletteFilter) visible = false;
+
+          palBtn.classList.toggle('hidden', !visible);
+          palBtn.className = `pal-btn ${stClass} ${qIdx === currentQIndex ? 'current-q' : ''} ${!visible ? 'hidden' : ''}`;
+          palBtn.innerHTML = `${qIdx + 1}${isBm ? '<span class="pal-star">⭐</span>' : ''}`;
+        }
+      });
+    }
+
+    function updateHeaderBadges() {
+      const answeredCount = userAnswers.filter(Boolean).length;
+      const reviewCount = markedReview.filter(Boolean).length;
+      const bmCount = bookmarkedFlags.filter(Boolean).length;
+      const unansCount = questions.length - answeredCount;
+      document.getElementById('answeredBadge').textContent = `Answered: ${answeredCount}/${questions.length}`;
+      document.getElementById('reviewBadge').textContent = `Review: ${reviewCount}`;
+      document.getElementById('bookmarkHeaderBadge').textContent = `⭐ ${bmCount}`;
+      document.getElementById('proctorBadge').textContent = `Tab Switches: ${tabSwitches}`;
+      if (reviewMode) {
+        const c = questions.filter((q, i) => userAnswers[i] !== null && userAnswers[i] === q.answer).length;
+        const w = questions.filter((q, i) => userAnswers[i] !== null && userAnswers[i] !== q.answer).length;
+        document.getElementById('paletteSummaryText').textContent = `✔ ${c}  ✘ ${w}  ○ ${questions.length - c - w}`;
+      } else {
+        document.getElementById('paletteSummaryText').textContent = `${unansCount} Left`;
+      }
+    }
+
+    function renderSubjectFilterPills() {
+      const bar = document.getElementById('testSubjectPills');
+      if (examMode !== 'cbt') { bar.innerHTML = ''; return; }
+      const subjects = ['ALL', ...new Set(questions.map(q => q.subject || 'General'))];
+      if (subjects.length <= 2) { bar.innerHTML = ''; return; }
+      bar.innerHTML = subjects.map(sub => {
+        const count = sub === 'ALL' ? questions.length : questions.filter(q => (q.subject || 'General') === sub).length;
+        const isActive = activeSubjectFilter === sub;
+        return `<button type="button" class="pill-btn ${isActive ? 'active' : ''}" onclick="jumpToSubjectSection('${escapeHtml(sub)}')">${escapeHtml(sub)} (${count})</button>`;
+      }).join('');
+    }
+
+    function jumpToSubjectSection(subName) {
+      activeSubjectFilter = subName;
+      renderSubjectFilterPills();
+      if (subName !== 'ALL') {
+        const firstIdx = questions.findIndex(q => (q.subject || 'General') === subName);
+        if (firstIdx !== -1) {
+          currentQIndex = firstIdx;
+          visitedQuestions[currentQIndex] = true;
+          renderCurrentQuestion();
+        }
+      }
+    }
+
+    function autoSaveActiveAttempt() {
+      if (!activeAttemptId) return;
+      const att = appStore.attempts.find(a => a.id === activeAttemptId);
+      if (!att || att.status !== 'in_progress') return;
+
+      att.updatedAt = new Date().toISOString();
+      att.remainingSeconds = remainingSeconds;
+      att.currentQIndex = currentQIndex;
+      att.tabSwitches = tabSwitches;
+      att.userAnswers = [...userAnswers];
+      att.markedReview = [...markedReview];
+      att.bookmarkedFlags = [...bookmarkedFlags];
+      att.visitedQuestions = [...visitedQuestions];
+      att.timeSpentPerQ = [...timeSpentPerQ];
+
+      saveStoreToDisk();
+    }
+
+    function pauseAndSaveExam(targetViewId = 'savedManagerScreen') {
+      clearInterval(mainTimerId);
+      mainTimerId = null;
+      autoSaveActiveAttempt();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      document.getElementById('testScreen').classList.add('hidden');
+      showToast("Exam paused & saved! Resume anytime.", "success");
+      switchMainView(targetViewId);
+    }
+
+    function resumeAttemptById(attemptId) {
+      const att = appStore.attempts.find(a => a.id === attemptId);
+      if (!att) return;
+
+      activeAttemptId = att.id;
+      activeTestId = att.testId;
+      activeTestName = att.testName;
+      examMode = att.mode || 'cbt';
+      tutorMode = Boolean(att.tutorMode);
+      positiveMarks = Number(att.positiveMarks) || 4;
+      negativeMarks = Number(att.negativeMarks) || 0;
+      proctorEnabled = Boolean(att.proctorEnabled);
+      optionCount = Number(att.optionCount) || 4;
+      configuredDurationSeconds = Number(att.configuredDurationSeconds) || 900;
+      remainingSeconds = Number(att.remainingSeconds) || 60;
+      currentQIndex = Number(att.currentQIndex) || 0;
+      tabSwitches = Number(att.tabSwitches) || 0;
+      questions = JSON.parse(JSON.stringify(att.questions || []));
+      userAnswers = [...(att.userAnswers || new Array(questions.length).fill(null))];
+      markedReview = [...(att.markedReview || new Array(questions.length).fill(false))];
+      bookmarkedFlags = [...(att.bookmarkedFlags || new Array(questions.length).fill(false))];
+      visitedQuestions = [...(att.visitedQuestions || new Array(questions.length).fill(false))];
+      if (questions.length > 0) visitedQuestions[currentQIndex] = true;
+      timeSpentPerQ = [...(att.timeSpentPerQ || new Array(questions.length).fill(0))];
+      revealedTutorQ = new Array(questions.length).fill(false);
+
+      mountActiveExamUI();
+      showToast(`Resumed "${activeTestName}"`, "success");
+    }
+
+    function checkResumeBanner() {
+      const banner = document.getElementById('resumeBanner');
+      const latestInProgress = appStore.attempts.find(a => a.status === 'in_progress');
+      if (!latestInProgress || !document.getElementById('testScreen').classList.contains('hidden')) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const ansCount = (latestInProgress.userAnswers || []).filter(Boolean).length;
+      const totalQ = (latestInProgress.questions || []).length;
+      const minsLeft = Math.ceil((latestInProgress.remainingSeconds || 0) / 60);
+      document.getElementById('resumeBannerDetails').textContent =
+        `${latestInProgress.testName} — Answered: ${ansCount}/${totalQ} • ${minsLeft} min left`;
+      banner.classList.remove('hidden');
+    }
+
+    function resumeLatestInProgressAttempt() {
+      const latestInProgress = appStore.attempts.find(a => a.status === 'in_progress');
+      if (latestInProgress) resumeAttemptById(latestInProgress.id);
+    }
+
+    function discardLatestInProgressAttempt() {
+      const idx = appStore.attempts.findIndex(a => a.status === 'in_progress');
+      if (idx !== -1) {
+        appStore.attempts.splice(idx, 1);
+        saveStoreToDisk();
+        checkResumeBanner();
+        if (!document.getElementById('savedManagerScreen').classList.contains('hidden')) renderSavedManagerView();
+        showToast("Discarded unfinished attempt.", "info");
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !document.getElementById('testScreen').classList.contains('hidden') && proctorEnabled) {
+        tabSwitches++;
+        updateHeaderBadges();
+        autoSaveActiveAttempt();
+        showToast(`⚠️ Proctoring Alert: Tab switch #${tabSwitches} recorded.`, "danger");
+      }
+    });
+
+    function startMainTimer() {
+      clearInterval(mainTimerId);
+      const timerEl = document.getElementById('timerDisplay');
+
+      mainTimerId = setInterval(() => {
+        remainingSeconds--;
+        timeSpentPerQ[currentQIndex] = (timeSpentPerQ[currentQIndex] || 0) + 1;
+
+        if (examMode === 'cbt') {
+          document.getElementById('qTimeSpent').textContent = `${timeSpentPerQ[currentQIndex]}s`;
+        }
+
+        const m = String(Math.floor(Math.max(0, remainingSeconds) / 60)).padStart(2, '0');
+        const s = String(Math.max(0, remainingSeconds) % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+        timerEl.classList.toggle('low-time', remainingSeconds <= 60);
+
+        autoSaveActiveAttempt();
+
+        if (remainingSeconds <= 0) {
+          clearInterval(mainTimerId);
+          mainTimerId = null;
+          showToast("⏰ Time is up! Submitting exam.", "danger");
+          proceedToEvaluation();
+        }
+      }, 1000);
+    }
+
+    function openSubmitConfirmationModal() {
+      const total = questions.length;
+      const answered = userAnswers.filter(a => a !== null).length;
+      const unanswered = total - answered;
+      const reviewCount = markedReview.filter(Boolean).length;
+      const bmCount = bookmarkedFlags.filter(Boolean).length;
+
+      openModal(`
+        <h3>Submit Exam?</h3>
+        <p class="help">Summary for <strong>${escapeHtml(activeTestName)}</strong>:</p>
+        <div class="grid-2" style="margin:14px 0;">
+          <div class="kpi-card" style="padding:12px;">
+            <div class="help">Answered</div>
+            <div style="font-size:1.35rem; font-weight:800; color:var(--success);">${answered} / ${total}</div>
+          </div>
+          <div class="kpi-card" style="padding:12px;">
+            <div class="help">Unanswered</div>
+            <div style="font-size:1.35rem; font-weight:800; color:var(--danger);">${unanswered}</div>
+          </div>
+          <div class="kpi-card" style="padding:12px;">
+            <div class="help">Marked for Review</div>
+            <div style="font-size:1.25rem; font-weight:800; color:var(--purple);">${reviewCount}</div>
+          </div>
+          <div class="kpi-card" style="padding:12px;">
+            <div class="help">Bookmarked (⭐)</div>
+            <div style="font-size:1.25rem; font-weight:800; color:var(--gold);">${bmCount}</div>
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn btn-secondary" onclick="closeModal()">← Back to Exam</button>
+          <button class="btn btn-primary" onclick="closeModal(); proceedToEvaluation();">✅ Submit & View Results</button>
+        </div>
+      `);
+    }
+
+    function proceedToEvaluation() {
+      clearInterval(mainTimerId);
+      mainTimerId = null;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      document.getElementById('testScreen').classList.add('hidden');
+
+      const missingKey = questions.some(q => !q.answer);
+      if (missingKey) {
+        document.getElementById('keyEntryTotalQ').textContent = questions.length;
+        document.getElementById('keyEntryScreen').classList.remove('hidden');
+      } else {
+        completeAndSaveAttemptRecord();
+        renderEvaluationDashboard();
+      }
+    }
+
+    function finalizeBlankOMREvaluation() {
+      const raw = document.getElementById('postAnswerKeyInput').value.toUpperCase().replace(/[^A-F]/g, '');
+      if (raw.length < questions.length) {
+        showToast(`Please enter all ${questions.length} keys (entered ${raw.length}).`, "danger");
+        return;
+      }
+      questions.forEach((q, idx) => { q.answer = raw[idx]; });
+      document.getElementById('keyEntryScreen').classList.add('hidden');
+      completeAndSaveAttemptRecord();
+      renderEvaluationDashboard();
+    }
+
+    function completeAndSaveAttemptRecord() {
+      const stats = computeExamMetrics();
+      let att = appStore.attempts.find(a => a.id === activeAttemptId);
+      if (!att) {
+        att = {
+          id: uid('att'),
+          testId: activeTestId,
+          testName: activeTestName,
+          mode: examMode,
+          startedAt: new Date().toISOString()
+        };
+        appStore.attempts.unshift(att);
+        activeAttemptId = att.id;
+      }
+
+      att.status = 'completed';
+      att.completedAt = new Date().toISOString();
+      att.updatedAt = new Date().toISOString();
+      att.positiveMarks = positiveMarks;
+      att.negativeMarks = negativeMarks;
+      att.remainingSeconds = remainingSeconds;
+      att.tabSwitches = tabSwitches;
+      att.questions = JSON.parse(JSON.stringify(questions));
+      att.userAnswers = [...userAnswers];
+      att.markedReview = [...markedReview];
+      att.bookmarkedFlags = [...bookmarkedFlags];
+      att.visitedQuestions = [...visitedQuestions];
+      att.timeSpentPerQ = [...timeSpentPerQ];
+      att.summary = stats;
+
+      saveStoreToDisk();
+    }
+
+    // =========================================================================
+    // 6. EVALUATION DASHBOARD & POST-EXAM BOOKMARK TOGGLING
+    // =========================================================================
+    function computeExamMetrics() {
+      let correct = 0, wrong = 0, skipped = 0;
+      let timeOnCorrect = 0, timeOnWrong = 0, totalTimeSpent = 0;
+      const subjectMap = {};
+
+      questions.forEach((q, idx) => {
+        const uAns = userAnswers[idx];
+        const cAns = q.answer;
+        const tSpent = timeSpentPerQ[idx] || 0;
+        totalTimeSpent += tSpent;
+
+        const subKey = q.subject || 'General';
+        if (!subjectMap[subKey]) {
+          subjectMap[subKey] = { total: 0, correct: 0, wrong: 0, skipped: 0, score: 0 };
+        }
+        const sub = subjectMap[subKey];
+        sub.total++;
+
+        if (uAns === null || uAns === undefined) {
+          skipped++;
+          sub.skipped++;
+        } else if (uAns === cAns) {
+          correct++;
+          sub.correct++;
+          sub.score += positiveMarks;
+          timeOnCorrect += tSpent;
+        } else {
+          wrong++;
+          sub.wrong++;
+          sub.score -= negativeMarks;
+          timeOnWrong += tSpent;
+        }
+      });
+
+      const netScore = (correct * positiveMarks) - (wrong * negativeMarks);
+      const maxScore = questions.length * positiveMarks;
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? Number(((correct / attempted) * 100).toFixed(1)) : 0;
+      const attemptRate = questions.length > 0 ? Number(((attempted / questions.length) * 100).toFixed(1)) : 0;
+      const percentage = maxScore > 0 ? Number(((netScore / maxScore) * 100).toFixed(1)) : 0;
+
+      return {
+        correct, wrong, skipped, attempted, netScore, maxScore,
+        accuracy, attemptRate, percentage, totalTimeSpent, timeOnCorrect, timeOnWrong, subjectMap
+      };
+    }
+
+    function renderEvaluationDashboard() {
+      document.getElementById('resultScreen').classList.remove('hidden');
+      const m = computeExamMetrics();
+      const bmTotal = bookmarkedFlags.filter(Boolean).length;
+
+      document.getElementById('evalReportTitle').textContent = activeTestName;
+      document.getElementById('reviewAttemptBtn').classList.toggle('hidden', examMode !== 'cbt');
+      document.getElementById('evalSubHeader').textContent =
+        `Questions: ${questions.length} • Marking: +${positiveMarks} / -${negativeMarks} • Time Taken: ${formatSeconds(m.totalTimeSpent)}`;
+      document.getElementById('resScore').textContent = `${m.netScore.toFixed(2)} / ${m.maxScore}`;
+      document.getElementById('resPercentage').textContent = `Percentage: ${m.percentage}%`;
+
+      document.getElementById('resBreakdownCounts').innerHTML =
+        `<span style="color:var(--success)">${m.correct}✓</span> / <span style="color:var(--danger)">${m.wrong}✗</span> / <span style="color:var(--warning)">${m.skipped}–</span>`;
+      document.getElementById('resAccuracy').textContent =
+        `Accuracy: ${m.accuracy}% (${m.attempted}/${questions.length} attempted)`;
+
+      const avgT = questions.length > 0 ? (m.totalTimeSpent / questions.length).toFixed(1) : 0;
+      const avgCor = m.correct > 0 ? (m.timeOnCorrect / m.correct).toFixed(1) : 0;
+      const avgWrg = m.wrong > 0 ? (m.timeOnWrong / m.wrong).toFixed(1) : 0;
+      document.getElementById('resAvgTime').textContent = `${avgT}s / Q`;
+      document.getElementById('resTimeSplit').textContent = `Correct: ${avgCor}s | Wrong: ${avgWrg}s`;
+
+      document.getElementById('resIntegrity').textContent = `⭐ ${bmTotal}`;
+      document.getElementById('resTabCount').textContent = proctorEnabled ? `${tabSwitches} Tab Switches` : 'Saved in Question Bank';
+
+      const subBody = document.getElementById('subjectTableBody');
+      subBody.innerHTML = '';
+      Object.entries(m.subjectMap).forEach(([subName, data]) => {
+        const subAtt = data.correct + data.wrong;
+        const subAcc = subAtt > 0 ? Math.round((data.correct / subAtt) * 100) : 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(subName)}</strong></td>
+          <td>${data.total}</td>
+          <td style="color:var(--success);font-weight:700;">${data.correct}</td>
+          <td style="color:var(--danger);font-weight:700;">${data.wrong}</td>
+          <td style="color:var(--warning);font-weight:700;">${data.skipped}</td>
+          <td><strong>${data.score.toFixed(2)}</strong></td>
+          <td style="min-width:120px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>${subAcc}%</span>
+              <div class="bar-bg"><div class="bar-fill" style="width:${subAcc}%"></div></div>
+            </div>
+          </td>
+        `;
+        subBody.appendChild(tr);
+      });
+
+      renderTestAttemptHistoryTable();
+      renderReviewTable();
+    }
+
+    function toggleBookmarkFromReview(qIdx) {
+      toggleBookmarkCurrentQuestion(qIdx);
+      renderReviewTable();
+      const bmTotal = bookmarkedFlags.filter(Boolean).length;
+      document.getElementById('resIntegrity').textContent = `⭐ ${bmTotal}`;
+    }
+
+    // ---- Post-exam bulk bookmarking (filter + select all) ----
+    let reviewSelected = new Set();
+    let reviewSelectedFor = null;
+
+    function reviewPassesFilter(idx) {
+      const filter = document.getElementById('reviewFilter').value;
+      const subj = document.getElementById('reviewSubjectFilter').value;
+      const q = questions[idx];
+      const uAns = userAnswers[idx];
+      const isSkipped = uAns === null || uAns === undefined;
+      const isCorrect = !isSkipped && uAns === q.answer;
+      const isWrong = !isSkipped && !isCorrect;
+      if (subj !== 'ALL' && (q.subject || 'General') !== subj) return false;
+      if (filter === 'BOOKMARKED' && !bookmarkedFlags[idx]) return false;
+      if (filter === 'CORRECT' && !isCorrect) return false;
+      if (filter === 'WRONG' && !isWrong) return false;
+      if (filter === 'UNANSWERED' && !isSkipped) return false;
+      if (filter === 'REVIEW' && !markedReview[idx]) return false;
+      return true;
+    }
+
+    function getReviewVisibleIndices() {
+      return questions.map((_, i) => i).filter(reviewPassesFilter);
+    }
+
+    function onReviewFilterChange() {
+      reviewSelected.clear();
+      renderReviewTable();
+    }
+
+    function refreshReviewSubjectOptions() {
+      const sel = document.getElementById('reviewSubjectFilter');
+      const subs = [...new Set(questions.map(q => q.subject || 'General'))];
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">All Subjects (${subs.length})</option>` +
+        subs.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+      sel.value = subs.includes(prev) ? prev : 'ALL';
+    }
+
+    function toggleReviewSelectAll(checked) {
+      getReviewVisibleIndices().forEach(i => { if (checked) reviewSelected.add(i); else reviewSelected.delete(i); });
+      renderReviewTable();
+    }
+
+    function toggleReviewRowSelect(idx, checked) {
+      if (checked) reviewSelected.add(idx); else reviewSelected.delete(idx);
+      updateReviewBulkBar();
+    }
+
+    function clearReviewSelection() {
+      reviewSelected.clear();
+      renderReviewTable();
+    }
+
+    function updateReviewBulkBar() {
+      const visible = getReviewVisibleIndices();
+      const selVisible = visible.filter(i => reviewSelected.has(i)).length;
+      document.getElementById('reviewVisibleCount').textContent = visible.length;
+      document.getElementById('reviewSelectedCount').textContent = reviewSelected.size;
+      ['reviewSelectAll', 'reviewSelectAllTop'].forEach(id => {
+        const cb = document.getElementById(id);
+        if (!cb) return;
+        cb.checked = visible.length > 0 && selVisible === visible.length;
+        cb.indeterminate = selVisible > 0 && selVisible < visible.length;
+        cb.disabled = visible.length === 0;
+      });
+      document.getElementById('reviewBulkAddBtn').disabled = reviewSelected.size === 0;
+      document.getElementById('reviewBulkRemoveBtn').disabled = reviewSelected.size === 0;
+      document.getElementById('reviewBulkBar').classList.toggle('has-selection', reviewSelected.size > 0);
+    }
+
+    function bulkBookmarkSelected(makeBookmarked) {
+      const idxs = [...reviewSelected].filter(i => questions[i]);
+      if (!idxs.length) { showToast('Select at least one question first.', 'info'); return; }
+      let changed = 0;
+      idxs.forEach(idx => {
+        if (Boolean(bookmarkedFlags[idx]) === makeBookmarked) return;
+        bookmarkedFlags[idx] = makeBookmarked;
+        const q = questions[idx];
+        q.bookmarked = makeBookmarked;
+        changed++;
+        if (examMode === 'cbt') {
+          const key = (q.question || '').trim().toLowerCase();
+          const existing = appStore.questionBank.find(b => (b.question || '').trim().toLowerCase() === key);
+          if (existing) existing.bookmarked = makeBookmarked;
+          else if (makeBookmarked) {
+            appStore.questionBank.unshift({
+              id: uid('qb'), subject: q.subject || 'General', topic: q.topic || 'General',
+              difficulty: q.difficulty || 'Medium', question: q.question, options: [...(q.options || [])],
+              answer: q.answer, explanation: q.explanation || '', bookmarked: true, image: q.image || null
+            });
+          }
+        }
+      });
+      const att = appStore.attempts.find(a => a.id === activeAttemptId);
+      if (att) {
+        att.bookmarkedFlags = [...bookmarkedFlags];
+        att.questions = JSON.parse(JSON.stringify(questions));
+        att.updatedAt = new Date().toISOString();
+      }
+      saveStoreToDisk();
+      reviewSelected.clear();
+      renderReviewTable();
+      document.getElementById('resIntegrity').textContent = `⭐ ${bookmarkedFlags.filter(Boolean).length}`;
+      showToast(changed
+        ? (makeBookmarked ? `⭐ ${changed} question${changed > 1 ? 's' : ''} bookmarked & saved!` : `Removed bookmark from ${changed} question${changed > 1 ? 's' : ''}`)
+        : (makeBookmarked ? 'All selected questions were already bookmarked.' : 'None of the selected questions were bookmarked.'),
+        changed && makeBookmarked ? 'success' : 'info');
+    }
+
+    function renderReviewTable() {
+      const tbody = document.getElementById('reviewTableBody');
+      tbody.innerHTML = '';
+      if (reviewSelectedFor !== activeAttemptId) { reviewSelected = new Set(); reviewSelectedFor = activeAttemptId; }
+      refreshReviewSubjectOptions();
+
+      questions.forEach((q, idx) => {
+        const uAns = userAnswers[idx];
+        const cAns = q.answer;
+        const isCorrect = uAns === cAns;
+        const isSkipped = uAns === null || uAns === undefined;
+        const isBm = Boolean(bookmarkedFlags[idx]);
+
+        if (!reviewPassesFilter(idx)) return;
+
+        let badgeHtml = '';
+        if (isSkipped) badgeHtml = `<span class="badge badge-warn">Skipped</span>`;
+        else if (isCorrect) badgeHtml = `<span class="badge badge-green">+${positiveMarks}</span>`;
+        else badgeHtml = `<span class="badge badge-danger">-${negativeMarks}</span>`;
+
+        const uIdx = uAns ? uAns.charCodeAt(0) - 65 : -1;
+        const cIdx = cAns ? cAns.charCodeAt(0) - 65 : -1;
+        const uText = (uIdx >= 0 && q.options && q.options[uIdx]) ? `${uAns}) ${escapeHtml(q.options[uIdx])}` : (uAns || '—');
+        const cText = (cIdx >= 0 && q.options && q.options[cIdx]) ? `${cAns}) ${escapeHtml(q.options[cIdx])}` : cAns;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="no-print"><input type="checkbox" ${reviewSelected.has(idx) ? 'checked' : ''} onchange="toggleReviewRowSelect(${idx}, this.checked)" aria-label="Select Q${idx + 1}" /></td>
+          <td><strong>Q${idx + 1}</strong> ${markedReview[idx] ? '🟣' : ''}</td>
+          <td>
+            <button type="button" class="btn btn-sm" style="background:transparent; padding:2px 6px; font-size:1.05rem;" onclick="toggleBookmarkFromReview(${idx})" title="Toggle Bookmark">
+              ${isBm ? '⭐' : '☆'}
+            </button>
+          </td>
+          <td><div><strong>${escapeHtml(q.subject || 'General')}</strong></div><div class="help">${escapeHtml(q.topic || '')}</div></td>
+          <td>
+            <div style="font-weight:600; margin-bottom:4px;">${escapeHtml(q.question)}</div>
+            ${q.image ? `<div style="margin:6px 0;"><img src="${q.image}" alt="Diagram" style="max-height:100px; border-radius:6px;" /></div>` : ''}
+            <div class="help"><strong>Solution:</strong> ${escapeHtml(q.explanation || '—')}</div>
+          </td>
+          <td><strong>${uText}</strong></td>
+          <td><strong style="color:var(--success)">${cText}</strong></td>
+          <td>${timeSpentPerQ[idx] || 0}s</td>
+          <td>${badgeHtml}</td>
+        `;
+        tr.classList.toggle('row-selected', reviewSelected.has(idx));
+        tbody.appendChild(tr);
+      });
+      if (!tbody.children.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:24px;">No questions match this filter.</td></tr>';
+      }
+      updateReviewBulkBar();
+    }
+
+    function renderTestAttemptHistoryTable() {
+      const tbody = document.getElementById('testHistoryTableBody');
+      const related = appStore.attempts
+        .filter(a => a.status === 'completed' && (a.testId === activeTestId || a.testName === activeTestName))
+        .slice()
+        .reverse();
+
+      tbody.innerHTML = '';
+      related.forEach((att, idx) => {
+        const s = att.summary || { netScore: 0, maxScore: 0, correct: 0, wrong: 0, skipped: 0, accuracy: 0, totalTimeSpent: 0 };
+        const isCurrent = att.id === activeAttemptId;
+        const tr = document.createElement('tr');
+        if (isCurrent) tr.style.background = 'var(--primary-light)';
+        tr.innerHTML = `
+          <td><strong>#${idx + 1}</strong> ${isCurrent ? '<span class="badge badge-blue">Current</span>' : ''}</td>
+          <td>${new Date(att.completedAt || att.updatedAt).toLocaleString()}</td>
+          <td><strong>${Number(s.netScore).toFixed(2)} / ${s.maxScore}</strong></td>
+          <td>${s.correct}C / ${s.wrong}W / ${s.skipped}S</td>
+          <td>${s.accuracy}%</td>
+          <td>${formatSeconds(s.totalTimeSpent)}</td>
+          <td class="no-print">
+            ${isCurrent ? '—' : `<button class="btn btn-secondary btn-sm" onclick="reviewCompletedAttempt('${att.id}')">Open</button>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function reviewCompletedAttempt(attemptId) {
+      const att = appStore.attempts.find(a => a.id === attemptId);
+      if (!att) return;
+
+      activeAttemptId = att.id;
+      activeTestId = att.testId;
+      activeTestName = att.testName;
+      examMode = att.mode || 'cbt';
+      positiveMarks = Number(att.positiveMarks) || 4;
+      negativeMarks = Number(att.negativeMarks) || 0;
+      tabSwitches = Number(att.tabSwitches) || 0;
+      questions = JSON.parse(JSON.stringify(att.questions || []));
+      userAnswers = [...(att.userAnswers || [])];
+      markedReview = [...(att.markedReview || [])];
+      bookmarkedFlags = [...(att.bookmarkedFlags || questions.map(q => Boolean(q.bookmarked)))];
+      timeSpentPerQ = [...(att.timeSpentPerQ || [])];
+      visitedQuestions = [...(att.visitedQuestions || questions.map(() => true))];
+
+      ['setupScreen', 'savedManagerScreen', 'questionBankScreen', 'backupScreen', 'testScreen', 'keyEntryScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      renderEvaluationDashboard();
+    }
+
+    function enterReviewMode() {
+      if (examMode !== 'cbt' || !questions.length) {
+        showToast('Question-by-question review is available for CBT attempts.', 'warning');
+        return;
+      }
+      reviewMode = true;
+      currentQIndex = 0;
+      activeSubjectFilter = 'ALL';
+      activePaletteFilter = 'ALL';
+      document.getElementById('resultScreen').classList.add('hidden');
+      ['setupScreen', 'savedManagerScreen', 'questionBankScreen', 'backupScreen', 'keyEntryScreen'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      document.getElementById('testScreen').classList.remove('hidden');
+      document.getElementById('activeTestTitleBadge').textContent = activeTestName;
+      document.getElementById('modeBadge').textContent = 'REVIEW';
+      document.getElementById('answeredBadge').textContent = `Answered: ${userAnswers.filter(Boolean).length}/${questions.length}`;
+      document.getElementById('reviewBadge').textContent = 'Submitted';
+      document.getElementById('bookmarkHeaderBadge').textContent = `⭐ ${bookmarkedFlags.filter(Boolean).length}`;
+      document.getElementById('proctorBadge').classList.add('hidden');
+      document.getElementById('autoSaveBadge').textContent = 'Read-only review';
+      document.getElementById('timerDisplay').textContent = 'REVIEW';
+      applyPaletteChrome();
+      renderCurrentQuestion();
+      buildQuestionPalette();
+      highlightOMRStates();
+      updateHeaderBadges();
+    }
+
+    function exitReviewMode() {
+      reviewMode = false;
+      applyPaletteChrome();
+      document.getElementById('testScreen').classList.add('hidden');
+      document.getElementById('reviewModeBanner')?.classList.add('hidden');
+      renderEvaluationDashboard();
+    }
+
+    function reattemptCurrentTest() {
+      const savedTest = appStore.tests.find(t => t.id === activeTestId);
+      if (savedTest) {
+        startExam(savedTest.mode, savedTest);
+      } else {
+        startExam(examMode, {
+          id: activeTestId || uid('test'),
+          name: activeTestName,
+          mode: examMode,
+          timeLimitMins: Math.ceil(configuredDurationSeconds / 60) || 15,
+          positiveMarks,
+          negativeMarks,
+          proctorEnabled,
+          optionCount,
+          questions: JSON.parse(JSON.stringify(questions))
+        });
+      }
+    }
+
+    // ---------- SMART REVISION DECK (BOOKMARKS OR PAST MISTAKES) ----------
+    function startSmartRevisionTest(type = 'bookmarks') {
+      let pool = [];
+      let title = '';
+
+      if (type === 'bookmarks') {
+        pool = appStore.questionBank.filter(q => q.bookmarked);
+        title = `⭐ Bookmarked Questions Revision (${pool.length} Qs)`;
+        if (pool.length === 0) {
+          showToast("No bookmarked questions yet! Click '☆ Bookmark' during any test or in the Question Bank.", "info");
+          return;
+        }
+      } else {
+        // Collect unique wrong questions across completed CBT attempts
+        const wrongMap = new Map();
+        appStore.attempts.filter(a => a.status === 'completed' && a.mode === 'cbt').forEach(att => {
+          (att.questions || []).forEach((q, idx) => {
+            const u = (att.userAnswers || [])[idx];
+            if (u !== null && u !== undefined && u !== q.answer) {
+              wrongMap.set(q.question.trim().toLowerCase(), q);
+            }
+          });
+        });
+        pool = Array.from(wrongMap.values());
+        title = `🎯 Past Mistakes Revision (${pool.length} Qs)`;
+        if (pool.length === 0) {
+          showToast("No past wrong answers found yet! Complete a test first.", "info");
+          return;
+        }
+      }
+
+      const customTest = {
+        id: uid('test'),
+        name: title,
+        mode: 'cbt',
+        tutorMode: true,
+        timeLimitMins: Math.max(5, pool.length * 2),
+        positiveMarks: 4,
+        negativeMarks: 1,
+        proctorEnabled: false,
+        optionCount: 4,
+        questions: pool
+      };
+      startExam('cbt', customTest);
+      showToast(`Started ${title} in Instant Tutor Mode!`, "success");
+    }
+
+    // =========================================================================
+    // 7. QUESTION BANK & BOOKMARKS MANAGER (FULLY USABLE & STREAMLINED)
+    // =========================================================================
+    function setBankBookmarkFilter(mode) {
+      bankBookmarkFilter = mode;
+      document.querySelectorAll('#bankQuickFilterPills .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bfilter === mode);
+      });
+      renderQuestionBankView();
+    }
+
+    function toggleBankItemBookmark(id) {
+      const item = appStore.questionBank.find(q => q.id === id);
+      if (!item) return;
+      item.bookmarked = !item.bookmarked;
+      saveStoreToDisk();
+      renderQuestionBankView();
+    }
+
+    // ---- Subject-folder / exam-name lookup (derived live from saved exams & attempts; no stored data is changed) ----
+    const BANK_NONE = '__NONE__';
+    const bankNorm = t => String(t || '').trim().toLowerCase();
+
+    function buildBankSourceIndex() {
+      const byId = new Map(), byText = new Map();
+      const add = (map, key, folder, exam) => {
+        if (!key) return;
+        let arr = map.get(key);
+        if (!arr) { arr = []; map.set(key, arr); }
+        if (!arr.some(p => p.f === folder && p.e === exam)) arr.push({ f: folder, e: exam });
+      };
+      const ingest = (rec, type) => {
+        const folder = String(getRecordSubjectFolder(rec, type) || '').trim();
+        const exam = String((type === 'attempt' ? rec.testName : rec.name) || '').trim();
+        if (!exam || !Array.isArray(rec.questions)) return;
+        rec.questions.forEach(q => {
+          if (!q || !q.question) return;
+          if (q.id) add(byId, q.id, folder, exam);
+          add(byText, bankNorm(q.question), folder, exam);
+        });
+      };
+      appStore.tests.forEach(t => ingest(t, 'test'));
+      appStore.attempts.forEach(a => ingest(a, 'attempt'));
+      return { byId, byText };
+    }
+
+    function getBankQuestionPairs(q, idx) {
+      const merged = [];
+      [...(idx.byId.get(q.id) || []), ...(idx.byText.get(bankNorm(q.question)) || [])].forEach(p => {
+        if (!merged.some(m => m.f === p.f && m.e === p.e)) merged.push(p);
+      });
+      return merged; // [] => not part of any saved exam
+    }
+
+    // Returns the questions matching all current Question Bank filters
+    function getFilteredBankQuestions() {
+      const search = (document.getElementById('bankSearchInput').value || '').trim().toLowerCase();
+      const folderVal = document.getElementById('bankFolderFilter').value;
+      const examVal = document.getElementById('bankExamFilter').value;
+      const diffFilter = document.getElementById('bankDifficultyFilter').value;
+      const idx = buildBankSourceIndex();
+      return appStore.questionBank.filter(q => {
+        if (bankBookmarkFilter === 'BOOKMARKED' && !q.bookmarked) return false;
+        if (diffFilter !== 'ALL' && q.difficulty !== diffFilter) return false;
+        const pairs = getBankQuestionPairs(q, idx);
+        if (folderVal !== 'ALL' || examVal !== 'ALL') {
+          // Questions not found in any saved exam count as "Unfiled" with no exam
+          const effective = pairs.length ? pairs : [{ f: '', e: null }];
+          const ok = effective.some(p =>
+            (folderVal === 'ALL' || (folderVal === BANK_NONE ? p.f === '' : p.f === folderVal)) &&
+            (examVal === 'ALL' || p.e === examVal)
+          );
+          if (!ok) return false;
+        }
+        if (search) {
+          const src = pairs.map(p => `${p.f} ${p.e}`).join(' ');
+          const hay = `${q.subject} ${q.topic} ${q.question} ${(q.options || []).join(' ')} ${q.explanation} ${src}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderQuestionBankView() {
+      const folderSelect = document.getElementById('bankFolderFilter');
+      const examSelect = document.getElementById('bankExamFilter');
+
+      document.getElementById('bankTotalCountLabel').textContent = appStore.questionBank.length;
+      document.getElementById('bankBookmarkCountLabel').textContent = appStore.questionBank.filter(q => q.bookmarked).length;
+
+      // Rebuild folder + exam dropdowns from saved data (keeps current selection when still valid)
+      const idx = buildBankSourceIndex();
+      let hasUnfiledQ = false;
+      const allPairs = [];
+      appStore.questionBank.forEach(q => {
+        const pairs = getBankQuestionPairs(q, idx);
+        if (pairs.length === 0) hasUnfiledQ = true;
+        pairs.forEach(p => {
+          if (p.f === '') hasUnfiledQ = true;
+          if (!allPairs.some(a => a.f === p.f && a.e === p.e)) allPairs.push(p);
+        });
+      });
+      const folders = [...new Set(allPairs.map(p => p.f).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const prevFolder = folderSelect.value;
+      folderSelect.innerHTML = `<option value="ALL">All Subject Folders (${folders.length})</option>` +
+        folders.map(f => `<option value="${escapeHtml(f)}">📁 ${escapeHtml(f)}</option>`).join('') +
+        (hasUnfiledQ ? `<option value="${BANK_NONE}">📂 Unfiled / No folder</option>` : '');
+      folderSelect.value = (prevFolder === 'ALL' || (prevFolder === BANK_NONE && hasUnfiledQ) || folders.includes(prevFolder)) ? prevFolder : 'ALL';
+
+      const folderVal = folderSelect.value;
+      const exams = [...new Set(allPairs
+        .filter(p => folderVal === 'ALL' || (folderVal === BANK_NONE ? p.f === '' : p.f === folderVal))
+        .map(p => p.e))].sort((a, b) => a.localeCompare(b));
+      const prevExam = examSelect.value;
+      examSelect.innerHTML = `<option value="ALL">All Exams (${exams.length})</option>` +
+        exams.map(e => `<option value="${escapeHtml(e)}">📝 ${escapeHtml(e)}</option>`).join('');
+      examSelect.value = exams.includes(prevExam) ? prevExam : 'ALL';
+
+      const filtered = getFilteredBankQuestions();
+
+      const tbody = document.getElementById('questionBankTableBody');
+      selectedBankIds = new Set([...selectedBankIds].filter(id => appStore.questionBank.some(q => q.id === id)));
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:28px;">No questions match your filter. Click "Reset / Load Sample Pack" or "+ Add Question".</td></tr>`;
+      } else {
+        filtered.forEach(q => {
+          const checked = selectedBankIds.has(q.id) ? 'checked' : '';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><input type="checkbox" ${checked} onchange="toggleBankQuestionSelect('${q.id}', this.checked)" /></td>
+            <td>
+              <button type="button" class="btn btn-sm" style="background:transparent; padding:2px 6px; font-size:1.1rem;" onclick="toggleBankItemBookmark('${q.id}')" title="Bookmark Question">
+                ${q.bookmarked ? '⭐' : '☆'}
+              </button>
+            </td>
+            <td>
+              <div><strong>${escapeHtml(q.subject)}</strong></div>
+              <div class="help">${escapeHtml(q.topic || 'General')} • ${q.difficulty || 'Medium'}</div>
+              ${(() => { const ps = getBankQuestionPairs(q, idx); return ps.length ? `<div class="src-chips">${ps.slice(0, 3).map(p => `<span class="src-chip" title="${escapeHtml((p.f || 'Unfiled') + ' › ' + p.e)}"><b>📁 ${escapeHtml(p.f || 'Unfiled')}</b>${escapeHtml(p.e)}</span>`).join('')}${ps.length > 3 ? `<span class="src-chip">+${ps.length - 3} more</span>` : ''}</div>` : ''; })()}
+            </td>
+            <td>
+              <div style="font-weight:600; margin-bottom:4px;">${escapeHtml(q.question)}</div>
+              ${q.image ? `<div style="margin:4px 0;"><img src="${q.image}" alt="Diagram" style="max-height:65px; border-radius:6px;" /></div>` : ''}
+              <div class="help">${(q.options || []).map((o, i) => `<strong>${String.fromCharCode(65 + i)})</strong> ${escapeHtml(o)}`).join(' &nbsp;|&nbsp; ')}</div>
+            </td>
+            <td><strong style="color:var(--success)">${q.answer}</strong></td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary btn-sm" onclick="openBankQuestionModal('${q.id}')">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteBankQuestion('${q.id}')">✕</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('bankSelectedCount').textContent = selectedBankIds.size;
+      document.getElementById('bankSelectedDeleteCount').textContent = selectedBankIds.size;
+      const selectAll = document.getElementById('bankSelectAllCheckbox');
+      if (selectAll) {
+        const visibleIds = new Set(filtered.map(q => q.id));
+        const selectedVisible = [...visibleIds].filter(id => selectedBankIds.has(id)).length;
+        selectAll.checked = visibleIds.size > 0 && selectedVisible === visibleIds.size;
+        selectAll.indeterminate = selectedVisible > 0 && selectedVisible < visibleIds.size;
+      }
+    }
+
+    function toggleBankQuestionSelect(id, isChecked) {
+      if (isChecked) selectedBankIds.add(id);
+      else selectedBankIds.delete(id);
+      document.getElementById('bankSelectedCount').textContent = selectedBankIds.size;
+      document.getElementById('bankSelectedDeleteCount').textContent = selectedBankIds.size;
+    }
+
+    function toggleSelectAllBankQuestions(isChecked) {
+      getFilteredBankQuestions().forEach(q => {
+        if (isChecked) selectedBankIds.add(q.id);
+        else selectedBankIds.delete(q.id);
+      });
+      renderQuestionBankView();
+    }
+
+    function launchTestDirectlyFromSelectedBank() {
+      if (selectedBankIds.size === 0) {
+        showToast("Tick at least 1 question checkbox first, or click '⚡ Quick Practice (10 Random)'.", "danger");
+        return;
+      }
+      const chosen = appStore.questionBank.filter(q => selectedBankIds.has(q.id));
+      const newTest = {
+        id: uid('test'),
+        name: `Question Bank Custom Exam (${chosen.length} Qs)`,
+        subjectFolder: document.getElementById('cfgSubjectFolder').value.trim() || (chosen.length && chosen.every(q => q.subject === chosen[0].subject) ? chosen[0].subject : ''),
+        mode: 'cbt',
+        tutorMode: false,
+        timeLimitMins: Math.max(5, chosen.length * 2),
+        positiveMarks: 4,
+        negativeMarks: 1,
+        proctorEnabled: false,
+        optionCount: 4,
+        questions: chosen,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      appStore.tests.unshift(newTest);
+      saveStoreToDisk();
+      startExam('cbt', newTest);
+    }
+
+    function launchQuickBankPractice(count = 10) {
+      if (appStore.questionBank.length === 0) {
+        showToast("Question Bank is empty. Add questions or choose the sample pack before starting practice.", "info");
+        return;
+      }
+      const pool = [...appStore.questionBank].sort(() => Math.random() - 0.5).slice(0, count);
+      const quickTest = {
+        id: uid('test'),
+        name: `Quick Bank Practice (${pool.length} Qs)`,
+        subjectFolder: pool.length && pool.every(q => q.subject === pool[0].subject) ? pool[0].subject : '',
+        mode: 'cbt',
+        tutorMode: true,
+        timeLimitMins: Math.max(5, pool.length * 2),
+        positiveMarks: 4,
+        negativeMarks: 1,
+        proctorEnabled: false,
+        optionCount: 4,
+        questions: pool,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      startExam('cbt', quickTest);
+    }
+
+    function openBankQuestionModal(editId = null) {
+      const q = editId ? appStore.questionBank.find(x => x.id === editId) : null;
+      modalStagedImageDataUrl = q && q.image ? q.image : null;
+      const opts = q ? q.options : ['', '', '', ''];
+      openModal(`
+        <h3>${q ? 'Edit Question' : 'Add Question to Bank'}</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label>Subject</label>
+            <input id="bqSubject" type="text" value="${escapeHtml(q ? q.subject : 'General Studies')}" />
+          </div>
+          <div class="field">
+            <label>Topic</label>
+            <input id="bqTopic" type="text" value="${escapeHtml(q ? q.topic : 'General')}" />
+          </div>
+          <div class="field">
+            <label>Difficulty</label>
+            <select id="bqDiff">
+              <option value="Easy" ${q && q.difficulty === 'Easy' ? 'selected' : ''}>Easy</option>
+              <option value="Medium" ${!q || q.difficulty === 'Medium' ? 'selected' : ''}>Medium</option>
+              <option value="Hard" ${q && q.difficulty === 'Hard' ? 'selected' : ''}>Hard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Correct Key</label>
+            <select id="bqAns">
+              ${['A','B','C','D'].map(l => `<option value="${l}" ${q && q.answer === l ? 'selected' : ''}>Option ${l}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field full">
+            <label>Question Text (English / ಕನ್ನಡ)</label>
+            <textarea id="bqQuestion" rows="3">${escapeHtml(q ? q.question : '')}</textarea>
+          </div>
+          <div class="field"><label>Option A</label><input id="bqOptA" type="text" value="${escapeHtml(opts[0] || '')}" /></div>
+          <div class="field"><label>Option B</label><input id="bqOptB" type="text" value="${escapeHtml(opts[1] || '')}" /></div>
+          <div class="field"><label>Option C</label><input id="bqOptC" type="text" value="${escapeHtml(opts[2] || '')}" /></div>
+          <div class="field"><label>Option D</label><input id="bqOptD" type="text" value="${escapeHtml(opts[3] || '')}" /></div>
+          <div class="field full">
+            <label>Explanation</label>
+            <input id="bqExp" type="text" value="${escapeHtml(q ? q.explanation : '')}" />
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveBankQuestionModal('${editId || ''}')">Save Question</button>
+        </div>
+      `);
+    }
+
+    function saveBankQuestionModal(editId) {
+      const subject = document.getElementById('bqSubject').value.trim() || 'General';
+      const topic = document.getElementById('bqTopic').value.trim() || 'General';
+      const difficulty = document.getElementById('bqDiff').value;
+      const answer = document.getElementById('bqAns').value;
+      const question = document.getElementById('bqQuestion').value.trim();
+      const options = [
+        document.getElementById('bqOptA').value.trim(),
+        document.getElementById('bqOptB').value.trim(),
+        document.getElementById('bqOptC').value.trim(),
+        document.getElementById('bqOptD').value.trim()
+      ].filter(Boolean);
+      const explanation = document.getElementById('bqExp').value.trim();
+
+      if (!question || options.length < 2) {
+        showToast("Please provide a question and at least 2 options.", "danger");
+        return;
+      }
+
+      if (editId) {
+        const target = appStore.questionBank.find(x => x.id === editId);
+        if (target) Object.assign(target, { subject, topic, difficulty, question, options, answer, explanation });
+      } else {
+        appStore.questionBank.unshift({
+          id: uid('qb'), subject, topic, difficulty, question, options, answer, explanation, bookmarked: false, image: null
+        });
+      }
+
+      saveStoreToDisk();
+      closeModal();
+      renderQuestionBankView();
+      showToast("Question saved!", "success");
+    }
+
+    function deleteBankQuestion(id) {
+      if (!confirm('Delete this question from the Question Bank?')) return;
+      appStore.questionBank = appStore.questionBank.filter(x => x.id !== id);
+      selectedBankIds.delete(id);
+      saveStoreToDisk();
+      updateNavCounts();
+      renderQuestionBankView();
+    }
+
+    function confirmDeleteSelectedBankQuestions() {
+      const ids = [...selectedBankIds].filter(id => appStore.questionBank.some(q => q.id === id));
+      if (!ids.length) { showToast('Select at least one question first.', 'info'); return; }
+      openModal(`<h3>Delete ${ids.length} Selected Question${ids.length === 1 ? '' : 's'}?</h3>
+        <p class="help">This removes only these questions from the Question Bank. Saved templates and attempt records stay unchanged.</p>
+        <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="deleteSelectedBankQuestions()">Delete Selected</button></div>`);
+    }
+
+    function deleteSelectedBankQuestions() {
+      const ids = new Set([...selectedBankIds].filter(id => appStore.questionBank.some(q => q.id === id)));
+      if (!ids.size) { closeModal(); return; }
+      appStore.questionBank = appStore.questionBank.filter(q => !ids.has(q.id));
+      ids.forEach(id => selectedBankIds.delete(id));
+      saveStoreToDisk();
+      closeModal();
+      updateNavCounts();
+      renderQuestionBankView();
+      showToast(`Deleted ${ids.size} question${ids.size === 1 ? '' : 's'} from the Question Bank.`, 'success');
+    }
+
+    function confirmDeleteAllBankQuestions() {
+      if (!appStore.questionBank.length) { showToast('The Question Bank is already empty.', 'info'); return; }
+      openModal(`<h3>Delete All Question Bank Questions?</h3>
+        <p class="help">This removes ${appStore.questionBank.length} questions from the Question Bank only. Saved templates and exam attempts are not changed.</p>
+        <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="deleteAllBankQuestions()">Delete All Questions</button></div>`);
+    }
+
+    function deleteAllBankQuestions() {
+      const count = appStore.questionBank.length;
+      appStore.questionBank = [];
+      selectedBankIds.clear();
+      saveStoreToDisk();
+      closeModal();
+      updateNavCounts();
+      renderQuestionBankView();
+      showToast(`Deleted all ${count} questions from the Question Bank.`, 'success');
+    }
+
+    function seedBilingualBankPack() {
+      const added = syncQuestionsToMasterBank([...BILINGUAL_KANNADA_QUESTIONS, ...SAMPLE_QUESTIONS]);
+      renderQuestionBankView();
+      showToast(added > 0 ? `Loaded ${added} sample questions!` : "Sample questions are already in your Question Bank.", "success");
+    }
+
+    // =========================================================================
+    // 8. SAVED TESTS & ATTEMPTS HISTORY MANAGER
+    // =========================================================================
+    function getSubjectFolders() {
+      const values = [...appStore.tests, ...appStore.attempts]
+        .map(item => (item.subjectFolder || '').trim()).filter(Boolean);
+      return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+    }
+
+    function refreshSubjectFolderControls() {
+      const folders = getSubjectFolders();
+      const list = document.getElementById('subjectFolderOptions');
+      if (list) list.innerHTML = folders.map(folder => `<option value="${escapeHtml(folder)}"></option>`).join('');
+      [['attemptSubjectFilter', 'All Subject Folders'], ['templateSubjectFilter', 'All Subject Folders']].forEach(([id, label]) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const old = select.value;
+        select.innerHTML = `<option value="ALL">${label}</option>` + folders.map(folder => `<option value="${escapeHtml(folder)}">${escapeHtml(folder)}</option>`).join('');
+        if (folders.includes(old)) select.value = old;
+      });
+    }
+
+    function setSubjectFolder(type, id, value) {
+      const records = type === 'attempt' ? appStore.attempts : appStore.tests;
+      const record = records.find(item => item.id === id);
+      if (!record) return;
+      record.subjectFolder = String(value || '').trim();
+      record.updatedAt = new Date().toISOString();
+      saveStoreToDisk();
+      renderSavedManagerView();
+      updateNavCounts();
+      showToast(record.subjectFolder ? `Moved to ${record.subjectFolder}.` : 'Removed from subject folder.', 'success');
+    }
+
+    function getRecordSubjectFolder(item, type) {
+      if (Object.prototype.hasOwnProperty.call(item, 'subjectFolder')) return item.subjectFolder || '';
+      return type === 'attempt' ? (appStore.tests.find(t => t.id === item.testId)?.subjectFolder || '') : '';
+    }
+
+    function subjectFolderEditor(item, type) {
+      const value = getRecordSubjectFolder(item, type);
+      return `<input aria-label="Subject folder" list="subjectFolderOptions" value="${escapeHtml(value)}" placeholder="Unfiled" style="min-width:125px; width:100%;" onchange="setSubjectFolder('${type}','${item.id}',this.value)" />`;
+    }
+
+    function renderSavedManagerView() {
+      const attFilter = document.getElementById('attemptStatusFilter').value;
+      refreshSubjectFolderControls();
+      const attemptFolder = document.getElementById('attemptSubjectFilter').value;
+      const templateFolder = document.getElementById('templateSubjectFilter').value;
+      const attBody = document.getElementById('savedAttemptsTableBody');
+      attBody.innerHTML = '';
+
+      const filteredAttempts = appStore.attempts.filter(a =>
+        (attFilter === 'ALL' || a.status === attFilter) &&
+        (attemptFolder === 'ALL' || getRecordSubjectFolder(a, 'attempt') === attemptFolder)
+      );
+      if (filteredAttempts.length === 0) {
+        attBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:22px;">No exam attempts match this folder and status.</td></tr>`;
+      } else {
+        filteredAttempts.forEach(a => {
+          const isCompleted = a.status === 'completed';
+          const totalQ = (a.questions || []).length;
+          const ansCount = (a.userAnswers || []).filter(Boolean).length;
+          const sum = a.summary || {};
+          const scoreStr = isCompleted
+            ? `<strong>${Number(sum.netScore || 0).toFixed(2)} / ${sum.maxScore || 0}</strong> (${sum.percentage || 0}%)`
+            : `Answered: ${ansCount} / ${totalQ}`;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${subjectFolderEditor(a, 'attempt')}</td>
+            <td><strong>${escapeHtml(a.testName)}</strong></td>
+            <td><span class="badge badge-blue">${(a.mode || 'cbt').toUpperCase()}</span></td>
+            <td><span class="badge ${isCompleted ? 'badge-green' : 'badge-warn'}">${isCompleted ? '✓ Completed' : '⏳ In Progress'}</span></td>
+            <td>${scoreStr}</td>
+            <td>${isCompleted ? `${sum.accuracy || 0}%` : '—'}</td>
+            <td>${isCompleted ? formatSeconds(sum.totalTimeSpent || 0) : `${Math.ceil((a.remainingSeconds || 0) / 60)}m left`}</td>
+            <td class="help">${new Date(a.updatedAt || a.startedAt).toLocaleString()}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${isCompleted
+                  ? `<button class="btn btn-primary btn-sm" onclick="reviewCompletedAttempt('${a.id}')">📊 Report</button>`
+                  : `<button class="btn btn-success btn-sm" onclick="resumeAttemptById('${a.id}')">▶ Resume</button>`
+                }
+                <button class="btn btn-danger btn-sm" onclick="deleteSavedAttempt('${a.id}')">✕</button>
+              </div>
+            </td>
+          `;
+          attBody.appendChild(tr);
+        });
+      }
+
+      const testsBody = document.getElementById('savedTestsTableBody');
+      testsBody.innerHTML = '';
+      const filteredTests = appStore.tests.filter(t => templateFolder === 'ALL' || (t.subjectFolder || '') === templateFolder);
+      if (filteredTests.length === 0) {
+        testsBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">No saved templates match this folder.</td></tr>`;
+      } else {
+        filteredTests.forEach(t => {
+          const attCount = appStore.attempts.filter(a => a.testId === t.id).length;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${subjectFolderEditor(t, 'template')}</td>
+            <td><strong>${escapeHtml(t.name)}</strong></td>
+            <td><span class="badge badge-blue">${t.mode.toUpperCase()}</span></td>
+            <td>${(t.questions || []).length} Qs</td>
+            <td>+${t.positiveMarks} / -${t.negativeMarks}</td>
+            <td>${t.timeLimitMins}m</td>
+            <td>${attCount}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="launchSavedTestById('${t.id}')">▶ Start</button>
+                <button class="btn btn-secondary btn-sm" onclick="duplicateSavedTest('${t.id}')">Copy</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteSavedTest('${t.id}')">✕</button>
+              </div>
+            </td>
+          `;
+          testsBody.appendChild(tr);
+        });
+      }
+    }
+
+    function launchSavedTestById(testId) {
+      const t = appStore.tests.find(x => x.id === testId);
+      if (t) startExam(t.mode, t);
+    }
+
+    function duplicateSavedTest(testId) {
+      const t = appStore.tests.find(x => x.id === testId);
+      if (!t) return;
+      const copy = JSON.parse(JSON.stringify(t));
+      copy.id = uid('test');
+      copy.name = `${t.name} (Copy)`;
+      appStore.tests.unshift(copy);
+      saveStoreToDisk();
+      renderSavedManagerView();
+    }
+
+    function deleteSavedTest(testId) {
+      appStore.tests = appStore.tests.filter(x => x.id !== testId);
+      saveStoreToDisk();
+      renderSavedManagerView();
+    }
+
+    function deleteSavedAttempt(attemptId) {
+      appStore.attempts = appStore.attempts.filter(x => x.id !== attemptId);
+      saveStoreToDisk();
+      renderSavedManagerView();
+      checkResumeBanner();
+    }
+
+    // =========================================================================
+    // 9. BACKUP, EXPORT & STORAGE INSPECTOR
+    // =========================================================================
+    async function renderBackupStats() {
+      const box = document.getElementById('storageStatsBox');
+      const serialized = JSON.stringify(appStore);
+      const appKB = (new Blob([serialized]).size / 1024).toFixed(1);
+      const bmCount = appStore.questionBank.filter(q => q.bookmarked).length;
+
+      box.innerHTML = `
+        <div><strong>Storage Engine:</strong> ${storageEngineType} (${IDB_NAME})</div>
+        <div><strong>Question Bank:</strong> ${appStore.questionBank.length} Questions (⭐ ${bmCount} Bookmarked)</div>
+        <div><strong>Saved Templates:</strong> ${appStore.tests.length} &nbsp;|&nbsp; <strong>Attempts:</strong> ${appStore.attempts.length}</div>
+        <div><strong>Database Size:</strong> ${appKB} KB</div>
+      `;
+    }
+
+    async function requestPersistentDiskStorage() {
+      if (navigator.storage && navigator.storage.persist) {
+        const granted = await navigator.storage.persist();
+        document.getElementById('persistStatusBadge').textContent = granted ? "🔒 Persistent" : "Standard Quota";
+        showToast(granted ? "🔒 Persistent Storage enabled!" : "Managed by browser.", "success");
+      }
+    }
+
+    function exportCSVReport() {
+      let csv = "\uFEFFQuestion,Bookmarked,Subject,Topic,Question_Text,Your_Answer,Correct_Answer,Time_Seconds,Result\n";
+      questions.forEach((q, i) => {
+        const u = userAnswers[i] || "SKIPPED";
+        const status = u === "SKIPPED" ? "UNANSWERED" : (u === q.answer ? "CORRECT" : "WRONG");
+        const cleanQ = String(q.question || '').replace(/"/g, '""').replace(/\r?\n/g, ' ');
+        csv += `${i + 1},${bookmarkedFlags[i] ? 'YES' : 'NO'},"${q.subject || 'General'}","${q.topic || 'General'}","${cleanQ}",${u},${q.answer},${timeSpentPerQ[i] || 0},${status}\n`;
+      });
+      downloadBlob(csv, `ProOMR_Report_${sanitizeFilename(activeTestName)}.csv`, 'text/csv;charset=utf-8;');
+    }
+
+    function exportFullDatabaseJSON() {
+      downloadBlob(JSON.stringify({ app: "ProOMR_v4", exportedAt: new Date().toISOString(), data: appStore }, null, 2), `ProOMR_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+    }
+
+    function exportQuestionBankOnlyJSON() {
+      downloadBlob(JSON.stringify(appStore.questionBank, null, 2), `ProOMR_QuestionBank.json`, 'application/json');
+    }
+
+    function importBackupFileJSON() {
+      const fileInput = document.getElementById('restoreFileInput');
+      const mode = document.getElementById('restoreModeSelect').value;
+      if (!fileInput.files || !fileInput.files[0]) {
+        showToast("Select a JSON backup file first.", "danger");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = parsed.data ? parsed.data : parsed;
+          if (Array.isArray(incoming)) {
+            const added = syncQuestionsToMasterBank(incoming);
+            showToast(`Imported ${added} questions!`, "success");
+            return;
+          }
+          if (mode === 'overwrite') {
+            appStore.tests = incoming.tests || [];
+            appStore.attempts = incoming.attempts || [];
+            appStore.questionBank = incoming.questionBank || [];
+          } else {
+            syncQuestionsToMasterBank(incoming.questionBank || []);
+          }
+          saveStoreToDisk();
+          renderBackupStats();
+          showToast("Backup restored!", "success");
+        } catch (err) { showToast("Invalid JSON file.", "danger"); }
+      };
+      reader.readAsText(fileInput.files[0]);
+    }
+
+    function confirmResetAllStorage() {
+      openModal(`
+        <h3>Reset All Data?</h3>
+        <p class="help">This will clear saved tests, attempts, and custom questions.</p>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-danger" onclick="executeFactoryReset()">Confirm Reset</button>
+        </div>
+      `);
+    }
+
+    async function executeFactoryReset() {
+      try { await dbClear(); } catch (e) {}
+      localStorage.removeItem(LEGACY_LOCALSTORAGE_KEY);
+      appStore = { tests: [], attempts: [], questionBank: [] };
+      await initStorageEngine();
+      closeModal();
+      renderBackupStats();
+      showToast("Reset complete.", "info");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function sanitizeFilename(name) {
+      return String(name || 'Exam').replace(/[^a-zA-Z0-9_\-\u0C80-\u0CFF]/g, '_').slice(0, 40);
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+    }
+  </script>
+</body>
+</html>
